@@ -260,6 +260,39 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
   border-radius:12px;padding:10px 2px;font-family:inherit;font-size:12.5px;cursor:pointer}
 .salah button.on{background:linear-gradient(180deg,#e6c883,#cf9f4e);color:#1b1405;font-weight:700;border-color:#f6e3b4}
 .planrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+/* ---- per-screen identity (same night sky, different room) ---- */
+:root{--ac:#e0bc6d;--btn1:#e6c883;--btn2:#cf9f4e}
+.card h2{color:var(--ac)}
+.btn{background:linear-gradient(180deg,var(--btn1),var(--btn2))}
+.prog>div{background:linear-gradient(90deg,var(--btn2),var(--btn1))}
+.jz.on{background:linear-gradient(180deg,var(--btn1),var(--btn2));border-color:var(--btn1)}
+.tb-btn{border-color:var(--ac);color:var(--btn1);box-shadow:0 0 0 7px rgba(224,188,109,.05)}
+.chips button.on{background:linear-gradient(180deg,var(--btn1),var(--btn2));border-color:var(--btn1)}
+.tabbar button.on{color:var(--ac)}
+.tabbar button.on b{text-shadow:0 0 12px var(--ac)}
+.shead{display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.shead .si{font-size:18px;line-height:1;filter:grayscale(.15)}
+.shead .st{font-size:14.5px;font-weight:700;color:var(--ac);letter-spacing:.2px}
+[data-scr="quran"] .card{border-radius:16px;border-color:rgba(127,214,176,.22);
+  background:linear-gradient(180deg,rgba(19,52,40,.94),rgba(9,24,18,.96))}
+[data-scr="quran"] .shead{border-radius:8px 20px 20px 8px;border-right:3px solid var(--ac);background:rgba(127,214,176,.08)}
+[data-scr="quran"] .qrow .n{background:rgba(127,214,176,.14);color:var(--ac)}
+[data-scr="quran"] .qtext .an{color:var(--ac)}
+[data-scr="khatma"] .card{border-radius:18px;border-right:3px solid rgba(224,163,91,.6);
+  background:linear-gradient(180deg,rgba(40,33,20,.9),rgba(20,16,10,.95))}
+[data-scr="khatma"] .shead{border-radius:20px 8px 8px 20px;border-left:3px solid var(--ac);background:rgba(224,163,91,.1)}
+[data-scr="khatma"] .ward{background:rgba(224,163,91,.1);border-color:rgba(224,163,91,.28)}
+[data-scr="adhkar"] .card{border-radius:26px;
+  background:linear-gradient(180deg,rgba(34,30,52,.92),rgba(14,13,24,.96));
+  border-color:rgba(195,166,239,.22)}
+[data-scr="adhkar"] .shead{border-radius:99px;background:rgba(195,166,239,.1)}
+[data-scr="adhkar"] .dhikr{background:linear-gradient(180deg,rgba(44,34,64,.92),rgba(18,14,28,.96))}
+[data-scr="more"] .card{border-radius:14px;box-shadow:none;background:rgba(255,255,255,.035);
+  border-color:rgba(159,188,205,.2)}
+[data-scr="more"] .shead{border-radius:12px;background:none;border-style:dashed;border-color:rgba(159,188,205,.35)}
+[data-scr="more"] .adjrow{border-top-color:rgba(159,188,205,.14)}
 footer{text-align:center;font-size:11px;color:#6f8579;line-height:1.7;padding:4px 8px 0}
 footer a{color:#8ea79b}
 </style>
@@ -498,7 +531,7 @@ function parts(fmt,date){var o={},a=fmt.formatToParts(date);for(var i=0;i<a.leng
 function cairoDate(date){var p=parts(dtFmt,date);return {y:+p.year,m:+p.month,d:+p.day};}
 function cairoHM(date){
   var p=parts(hmFmt,date),h=(+p.hour)%24,mi=+p.minute,ap=h<12?'ص':'م',h12=h%12||12;
-  return {text:h12+':'+String(mi).padStart(2,'0')+' '+ap,h:h,min:mi};
+  return {text:arD(h12+':'+String(mi).padStart(2,'0'))+' '+ap,h:h,min:mi};
 }
 function dayNum(dt){return Math.round(Date.UTC(dt.y,dt.m-1,dt.d)/86400000);}
 function diffDays(a,b){return dayNum(b)-dayNum(a);}
@@ -527,8 +560,8 @@ function nextPrayer(now,L){
 
 function dur(ms){
   var m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),mm=m%60;
-  if(h>0)return h+' ساعة و '+mm+' دقيقة';
-  return mm+' دقيقة';
+  if(h>0)return arD(h)+' ساعة و '+arD(mm)+' دقيقة';
+  return arD(mm)+' دقيقة';
 }
 
 function renderTimes(){
@@ -548,7 +581,7 @@ function renderTimes(){
   ul.innerHTML=html;
   var days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var d=new Date(Date.UTC(t.y,t.m-1,t.d));
-  document.getElementById('todayLbl').textContent=days[d.getUTCDay()]+' '+t.d+'/'+t.m;
+  document.getElementById('todayLbl').textContent=days[d.getUTCDay()]+' '+arD(t.d)+'/'+arD(t.m);
 }
 
 /* ---------- hero (countdown / fasting) ---------- */
@@ -559,15 +592,15 @@ function renderHero(){
       note=document.getElementById('heroNote');
   if(sd>0){
     lbl.textContent='فاضل على رمضان';
-    num.textContent=sd;unit.textContent=sd===1?'يوم':'يوم';
+    num.textContent=arD(sd);unit.textContent=sd===1?'يوم':'يوم';
     var ms=START_UTC-now.getTime(),h=Math.floor(ms/3600000)%24,mn=Math.floor(ms%3600000/60000);
-    sub.textContent='و '+h+' ساعة و '+mn+' دقيقة';
+    sub.textContent='و '+arD(h)+' ساعة و '+arD(mn)+' دقيقة';
     note.textContent='يبدأ الاثنين ٨ فبراير ٢٠٢٧ (متوقع) — ومعلّق على رؤية الهلال';
   }else if(sd>=-1&&sd<=RAMADAN_DAYS-1){
     var day=sd+1;
     if(day<1){day=1;}
     lbl.textContent='اليوم '+day+' من رمضان';
-    num.textContent=Math.max(0,RAMADAN_DAYS-day);
+    num.textContent=arD(Math.max(0,RAMADAN_DAYS-day));
     unit.textContent='يوم فاضل';
     var tt=timesFor(t,L);
     if(tt.maghrib&&tt.maghrib.getTime()>now.getTime()){
@@ -652,7 +685,7 @@ function scheduleNotifications(){
               title='رمضان — '+(k==='fajr'?'الإمساك':'الإفطار');
               body=(k==='fajr'?'فاضل ١٠ دقايق على الفجر — '+cairoHM(at).text:'فاضل ١٠ دقايق على المغرب — '+cairoHM(at).text);
             }else{
-              body=mins===0?('حان الآن وقت '+NAMES[k]+' — '+cairoHM(at).text):(NAMES[k]+' بعد '+mins+' دقيقة — '+cairoHM(at).text);
+              body=mins===0?('حان الآن وقت '+NAMES[k]+' — '+cairoHM(at).text):(NAMES[k]+' بعد '+arD(mins)+' دقيقة — '+cairoHM(at).text);
             }
             showNotif(title,body);
           },delay));
@@ -678,10 +711,10 @@ function renderKhatma(){
   var a=khatmaArr(),n=0,i;
   for(i=0;i<a.length;i++)if(a[i])n++;
   document.getElementById('progBar').style.width=Math.round(n/RAMADAN_DAYS*100)+'%';
-  document.getElementById('progTxt').textContent='خلصت '+n+' من '+RAMADAN_DAYS+' جزء'+(n===RAMADAN_DAYS?' — تم الختم 🤲':'');
+  document.getElementById('progTxt').textContent='خلصت '+arD(n)+' من '+arD(RAMADAN_DAYS)+' جزء'+(n===RAMADAN_DAYS?' — تم الختم 🤲':'');
   var grid=document.getElementById('juzGrid'),html='';
   for(i=0;i<RAMADAN_DAYS;i++){
-    html+='<button class="jz'+(a[i]?' on':'')+'" data-j="'+i+'" aria-pressed="'+(a[i]?'true':'false')+'" aria-label="الجزء '+(i+1)+'">'+(i+1)+'</button>';
+    html+='<button class="jz'+(a[i]?' on':'')+'" data-j="'+i+'" aria-pressed="'+(a[i]?'true':'false')+'" aria-label="الجزء '+arD(i+1)+'">'+arD(i+1)+'</button>';
   }
   grid.innerHTML=html;
   var btns=grid.querySelectorAll('.jz');
@@ -693,7 +726,7 @@ function renderKhatma(){
   }
   var w=wardJuz(),wt=document.getElementById('wardTxt'),wb=document.getElementById('wardBtn');
   if(w===null){wt.textContent='ختمت القرآن كله 🤲';wb.disabled=true;}
-  else{wt.textContent='الجزء '+w;wb.disabled=false;}
+  else{wt.textContent='الجزء '+arD(w);wb.disabled=false;}
 }
 function renderWard(){renderKhatma();}
 
@@ -779,7 +812,7 @@ function renderTb(){
   var o=tbState();
   var tot=o.tot||0,goal=o.goal||100;
   document.getElementById('tbName').textContent=TASBIH[o.i%TASBIH.length];
-  document.getElementById('tbBtn').textContent=o.n;
+  document.getElementById('tbBtn').textContent=arD(o.n);
   document.getElementById('tbMeta').textContent='الهدف '+arD(o.t)+' — فاضل '+arD(Math.max(0,o.t-o.n))+' · إجمالي النهاردة '+arD(tot)+' / '+arD(goal);
 }
 
@@ -833,6 +866,7 @@ function showScreen(name){
   }
   var btns=document.querySelectorAll('#tabbar button');
   for(var j=0;j<btns.length;j++){btns[j].className=(btns[j].getAttribute('data-go')===name)?'on':'';}
+  applyTheme(name);
   window.scrollTo(0,0);
   if(name==='quran')renderSurahList();
   if(name==='khatma'){renderKhatma();renderPlan();}
@@ -874,7 +908,7 @@ function renderCountdown(){
   if(now<fajr){
     lbl1.textContent='فاضل للإمساك';v1.textContent=clockStr(imsak-now);s1.textContent=arD(cairoHM(imsak).text);
     lbl2.textContent='فاضل للإفطار';v2.textContent=clockStr(magh-now);s2.textContent=arD(cairoHM(magh).text);
-    note.textContent='الإمساك '+arD(cairoHM(imsak).text)+' (قبل الفجر ١٠ دقايق) · الفجر '+arD(cairoHM(fajr).text)+' · المغرب '+arD(cairoHM(magh).text);
+    note.textContent='الإمساك '+arD(cairoHM(imsak).text)+' · الفجر '+arD(cairoHM(fajr).text)+' · المغرب '+arD(cairoHM(magh).text);
     bar.style.width='0%';
   }else if(now<magh){
     lbl1.textContent='الصيام شغال من';v1.textContent=arD(cairoHM(fajr).text);s1.textContent='الفجر';
@@ -1033,6 +1067,30 @@ document.getElementById('qFilter').addEventListener('input',function(){
   }
 });
 
+
+
+/* ---------- screen themes ---------- */
+var THEME={
+  prayer:{ac:'#e0bc6d',b1:'#e6c883',b2:'#cf9f4e',ic:'\u{1F54C}',t:'المواقيت'},
+  quran:{ac:'#7fd6b0',b1:'#93e2c2',b2:'#3f9b78',ic:'\u{1F4D7}',t:'القرآن الكريم'},
+  khatma:{ac:'#e0a35b',b1:'#eec489',b2:'#b9762f',ic:'\u{1F4D6}',t:'ختم القرآن'},
+  adhkar:{ac:'#c3a6ef',b1:'#d8c6f9',b2:'#8b6bc4',ic:'\u{1F4FF}',t:'الأذكار والسبحة'},
+  more:{ac:'#9fbccd',b1:'#c3d8e4',b2:'#5d8296',ic:'\u22EF',t:'المزيد'}
+};
+function applyTheme(name){
+  var t=THEME[name]||THEME.prayer,b=document.body.style;
+  b.setProperty('--ac',t.ac);b.setProperty('--btn1',t.b1);b.setProperty('--btn2',t.b2);
+  document.body.setAttribute('data-scr',name);
+}
+function buildHeads(){
+  for(var i=0;i<SCREENS.length;i++){
+    var n=SCREENS[i],el=document.getElementById('s-'+n);
+    if(!el||el.querySelector('.shead'))continue;
+    var d=document.createElement('div');d.className='shead';
+    d.innerHTML='<span class="si">'+THEME[n].ic+'</span><span class="st">'+THEME[n].t+'</span>';
+    el.insertBefore(d,el.firstChild);
+  }
+}
 
 /* ---------- share cards ---------- */
 var shareSel=null,qData=null;
@@ -1294,7 +1352,7 @@ document.getElementById('tbReset').addEventListener('click',function(){
 document.getElementById('tbNext').addEventListener('click',function(){
   var o=tbState();o.i=((o.i||0)+1)%TASBIH.length;o.n=0;o.t=[33,99,100][o.i%3]||33;set('tasbih',o);renderTb();
 });
-buildSky();renderNotifUI();renderOffsets();renderAdj();renderAll();renderTb();renderDuas();renderOdd();
+buildSky();buildHeads();renderNotifUI();renderOffsets();renderAdj();renderAll();renderTb();renderDuas();renderOdd();
 renderSalah();renderPlan();renderAdk();renderFast();
 route();
 setInterval(renderCountdown,1000);
