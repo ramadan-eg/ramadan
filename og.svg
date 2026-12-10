@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#123024"/>
+      <stop offset="55%" stop-color="#0a1a13"/>
+      <stop offset="100%" stop-color="#060f0b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8e6b6"/>
+      <stop offset="55%" stop-color="#dcb765"/>
+      <stop offset="100%" stop-color="#b98f3c"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="14" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="120" cy="90" r="3" fill="#fff" opacity=".6"/>
+  <circle cx="1050" cy="120" r="2.5" fill="#fff" opacity=".5"/>
+  <circle cx="960" cy="520" r="3" fill="#fff" opacity=".4"/>
+  <circle cx="180" cy="540" r="2.5" fill="#fff" opacity=".45"/>
+  <circle cx="620" cy="70" r="2" fill="#fff" opacity=".5"/>
+  <g filter="url(#glow)">
+    <path d="M170 200a62 62 0 1 0 0 124 50 50 0 1 1 0-124z" fill="url(#gold)"/>
+  </g>
+  <text x="600" y="300" font-family="Noto Naskh Arabic" font-size="96" font-weight="700"
+    fill="#f6e3b4" text-anchor="middle" direction="rtl">سكينة</text>
+  <text x="600" y="380" font-family="Noto Naskh Arabic" font-size="40"
+    fill="#dfeae4" text-anchor="middle" direction="rtl">مواقيت الصلاة والأذان والقرآن</text>
+  <text x="600" y="440" font-family="Noto Naskh Arabic" font-size="30"
+    fill="#9db3a8" text-anchor="middle" direction="rtl">بدون إعلانات · بدون حساب · تشتغل أوفلاين</text>
+  <text x="600" y="560" font-family="Noto Naskh Arabic" font-size="26"
+    fill="#7d9488" text-anchor="middle">ramadan-eg.github.io/ramadan</text>
+</svg>
