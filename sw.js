@@ -1,4 +1,4 @@
-const CACHE = 'ramadan-v7';
+const CACHE = 'ramadan-v8';
 const ASSETS = ['./', './index.html', './engine.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -8,7 +8,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('ramadan-quran') !== 0).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
