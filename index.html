@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="رمضان">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -387,7 +387,7 @@ function renderOffsets(){
 }
 
 function showNotif(title,body){
-  var opts={body:body,icon:'./icon-192.png',badge:'./icon-192.png',dir:'rtl',lang:'ar',tag:'prayer-'+title,renotify:true,vibrate:[180,90,180]};
+  var opts={body:body,dir:'rtl',lang:'ar',tag:'prayer-'+title,renotify:true,vibrate:[180,90,180]};
   if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){
     navigator.serviceWorker.getRegistration().then(function(reg){
       if(reg&&reg.showNotification){reg.showNotification(title,opts);}
