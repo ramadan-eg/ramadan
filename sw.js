@@ -1,4 +1,4 @@
-const CACHE = 'ramadan-v13';
+const CACHE = 'ramadan-v14';
 const ASSETS = ['./', './index.html', './engine.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
