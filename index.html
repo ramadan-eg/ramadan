@@ -31,26 +31,19 @@ body{
 .sky i.b{box-shadow:0 0 7px rgba(255,255,255,.85)}
 .sky .halo{position:absolute;top:-130px;left:50%;margin-left:-180px;width:360px;height:360px;
   border-radius:50%;background:radial-gradient(circle,rgba(246,227,180,.15),transparent 62%)}
-.sky .bgmoon{position:absolute;top:34px;left:50%;margin-left:-48px;width:96px;height:96px;opacity:.14;
-  animation:drift 26s ease-in-out infinite alternate}
-.sky .bgmoon::before{content:"";position:absolute;inset:0;border-radius:50%;
-  background:linear-gradient(145deg,#f8e6b6,#dcb765)}
-.sky .bgmoon::after{content:"";position:absolute;width:80px;height:80px;border-radius:50%;
-  background:#0a1a13;top:-9px;right:-18px}
+.sky .drift{position:absolute;top:0;left:0;width:100%;height:100%;
+  animation:drift 30s ease-in-out infinite alternate}
 @keyframes tw{0%,100%{opacity:.12;transform:scale(.75)}50%{opacity:.95;transform:scale(1.2)}}
 @keyframes drift{from{transform:translate3d(-16px,0,0)}to{transform:translate3d(16px,12px,0)}}
-@media (prefers-reduced-motion: reduce){.sky i{animation:none;opacity:.45}.sky .bgmoon{animation:none}}
+@media (prefers-reduced-motion: reduce){.sky i{animation:none;opacity:.45}.sky .drift{animation:none}}
 
 /* header */
 .hd{text-align:center;padding:6px 0 2px}
 .moon{position:relative;width:58px;height:58px;margin:0 auto 10px}
 .moon::before{content:"";position:absolute;inset:0;border-radius:50%;
-  background:linear-gradient(145deg,#f8e6b6,#dcb765 55%,#b98f3c);
-  box-shadow:0 0 32px rgba(224,188,109,.45)}
-.moon::after{content:"";position:absolute;width:48px;height:48px;border-radius:50%;
-  background:#0a1a13;top:-5px;right:-11px}
-.star{position:absolute;top:6px;right:-6px;color:#f6e3b4;font-size:13px;line-height:1;
-  text-shadow:0 0 10px rgba(246,227,180,.9)}
+  box-shadow:inset -13px 9px 0 1px #f0d79f,0 0 34px rgba(224,188,109,.35)}
+.star{position:absolute;top:2px;right:-12px;color:#f6e3b4;font-size:13px;line-height:1;
+  text-shadow:0 0 12px rgba(246,227,180,.95)}
 .hd h1{font-size:22px;margin:0;font-weight:700;letter-spacing:.3px}
 .hd .loc{margin:2px 0 8px;font-size:13.5px;color:#9db3a8}
 
@@ -155,7 +148,7 @@ footer a{color:#8ea79b}
 </style>
 </head>
 <body>
-<div class="sky" id="sky" aria-hidden="true"><span class="halo"></span><span class="bgmoon"></span></div>
+<div class="sky" id="sky" aria-hidden="true"><span class="halo"></span><span class="drift" id="drift"></span></div>
 <div class="wrap">
 
   <header class="hd">
@@ -328,7 +321,7 @@ function renderHero(){
   if(sd>0){
     lbl.textContent='فاضل على رمضان';
     num.textContent=sd;unit.textContent=sd===1?'يوم':'يوم';
-    var ms=START_UTC-now.getTime(),h=Math.floor(ms/3600000),mn=Math.floor(ms%3600000/60000);
+    var ms=START_UTC-now.getTime(),h=Math.floor(ms/3600000)%24,mn=Math.floor(ms%3600000/60000);
     sub.textContent='و '+h+' ساعة و '+mn+' دقيقة';
     note.textContent='يبدأ الاثنين ٨ فبراير ٢٠٢٧ (متوقع) — ومعلّق على رؤية الهلال';
   }else if(sd>=-1&&sd<=RAMADAN_DAYS-1){
@@ -511,7 +504,7 @@ document.addEventListener('visibilitychange',function(){
 
 /* ---------- night sky ---------- */
 function buildSky(){
-  var sky=document.getElementById('sky');if(!sky)return;
+  var sky=document.getElementById('drift');if(!sky)return;
   var frag=document.createDocumentFragment(),i,s,size;
   for(i=0;i<64;i++){
     s=document.createElement('i');
