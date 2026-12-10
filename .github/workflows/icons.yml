@@ -66,11 +66,20 @@ jobs:
           rsvg-convert -w 1200 -h 630 og.svg -o og-image.png
           ls -l og.svg og-image.png
 
+      - name: Download the Arabic fonts
+        run: |
+          mkdir -p fonts
+          curl -sL -o fonts/cairo-400.woff2 https://cdn.jsdelivr.net/npm/@fontsource/cairo/files/cairo-arabic-400-normal.woff2
+          curl -sL -o fonts/cairo-700.woff2 https://cdn.jsdelivr.net/npm/@fontsource/cairo/files/cairo-arabic-700-normal.woff2
+          curl -sL -o fonts/amiri-400.woff2 https://cdn.jsdelivr.net/npm/@fontsource/amiri/files/amiri-arabic-400-normal.woff2
+          curl -sL -o fonts/naskh-400.woff2 https://cdn.jsdelivr.net/npm/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2
+          ls -l fonts/
+
       - name: Commit the icons
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add icon-192.png icon-512.png og.svg og-image.png
+          git add icon-192.png icon-512.png og.svg og-image.png fonts
           if git diff --cached --quiet; then
             echo "no icon changes"
           else
