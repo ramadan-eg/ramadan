@@ -1,5 +1,5 @@
-const CACHE = 'ramadan-v5';
-const ASSETS = ['./', './index.html', './engine.js', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'ramadan-v6';
+const ASSETS = ['./', './index.html', './engine.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
