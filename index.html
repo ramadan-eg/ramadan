@@ -1229,8 +1229,9 @@ var ADK=[
 ];
 var adkCur='morning';
 function adkState(){var o=get('adk',null);return (o&&typeof o==='object')?o:{};}
-function adkCounts(id){var o=adkState(),c=o[id];var set=null;for(var i=0;i<ADK.length;i++)if(ADK[i].id===id)set=ADK[i];
-  if(!c||c.length!==set.items.length){c=[];for(var j=0;j<set.items.length;j++)c.push(0);}
+function adkSet(id){for(var i=0;i<ADK.length;i++)if(ADK[i].id===id)return ADK[i];return ADK[0];}
+function adkCounts(id){var o=adkState(),c=o[id],st=adkSet(id);
+  if(!c||c.length!==st.items.length){c=[];for(var j=0;j<st.items.length;j++)c.push(0);}
   return c;}
 function renderAdk(){
   var chips=document.getElementById('adkChips'),h='';
@@ -1242,18 +1243,18 @@ function renderAdk(){
   for(var j=0;j<cb.length;j++){
     cb[j].addEventListener('click',function(){adkCur=this.getAttribute('data-set');renderAdk();});
   }
-  var set=null;for(var k=0;k<ADK.length;k++)if(ADK[k].id===adkCur)set=ADK[k];
+  var st=adkSet(adkCur);
   var c=adkCounts(adkCur),box=document.getElementById('adkList'),html='';
-  for(var m=0;m<set.items.length;m++){
-    var it=set.items[m],done=c[m]>=it.n;
+  for(var m=0;m<st.items.length;m++){
+    var it=st.items[m],done=c[m]>=it.n;
     html+='<div class="adk'+(done?' done':'')+'"><p>'+it.t+'</p><button data-i="'+m+'">'+(done?'✓':arD(it.n-c[m]))+'</button></div>';
   }
   box.innerHTML=html;
   var bs=box.querySelectorAll('button');
   for(var n=0;n<bs.length;n++){
     bs[n].addEventListener('click',function(){
-      var i=+this.getAttribute('data-i'),c2=adkCounts(adkCur),o=adkState();
-      if(c2[i]<set.items[i].n){c2[i]++;}
+      var i=+this.getAttribute('data-i'),c2=adkCounts(adkCur),o=adkState(),ss=adkSet(adkCur);
+      if(c2[i]<ss.items[i].n){c2[i]++;}
       o[adkCur]=c2;set('adk',o);
       if(navigator.vibrate){try{navigator.vibrate(10);}catch(e){}}
       renderAdk();
