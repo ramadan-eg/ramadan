@@ -10,21 +10,31 @@
       <stop offset="55%" stop-color="#dcb765"/>
       <stop offset="100%" stop-color="#b98f3c"/>
     </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="12" result="b"/>
+    <radialGradient id="flame" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#fffdf3"/>
+      <stop offset="50%" stop-color="#ffd98a"/>
+      <stop offset="100%" stop-color="#dfa64a"/>
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="13" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
   <rect width="512" height="512" rx="96" fill="url(#bg)"/>
-  <circle cx="120" cy="110" r="3.5" fill="#ffffff" opacity=".75"/>
-  <circle cx="392" cy="92" r="2.5" fill="#ffffff" opacity=".6"/>
-  <circle cx="432" cy="300" r="3" fill="#ffffff" opacity=".55"/>
-  <circle cx="86" cy="330" r="2.5" fill="#ffffff" opacity=".5"/>
-  <circle cx="300" cy="60" r="2" fill="#ffffff" opacity=".6"/>
-  <circle cx="150" cy="420" r="2.5" fill="#ffffff" opacity=".45"/>
-  <circle cx="400" cy="430" r="2" fill="#ffffff" opacity=".4"/>
+  <circle cx="112" cy="118" r="3.5" fill="#ffffff" opacity=".7"/>
+  <circle cx="404" cy="98" r="2.5" fill="#ffffff" opacity=".55"/>
+  <circle cx="440" cy="286" r="3" fill="#ffffff" opacity=".5"/>
+  <circle cx="78" cy="316" r="2.5" fill="#ffffff" opacity=".45"/>
+  <circle cx="308" cy="62" r="2" fill="#ffffff" opacity=".55"/>
+  <circle cx="146" cy="430" r="2.5" fill="#ffffff" opacity=".4"/>
+  <circle cx="398" cy="440" r="2" fill="#ffffff" opacity=".35"/>
   <g filter="url(#glow)">
-    <path d="M330 128a128 128 0 1 0 0 256 104 104 0 1 1 0-256z" fill="url(#gold)"/>
+    <circle cx="256" cy="104" r="19" fill="none" stroke="url(#gold)" stroke-width="10"/>
+    <path d="M198 170q58-56 116 0z" fill="url(#gold)"/>
+    <path d="M190 172h132l20 56-16 150H186l-16-150z" fill="url(#gold)"/>
+    <path d="M206 190h100l15 42-13 130H204l-13-130z" fill="#08140f"/>
+    <ellipse cx="256" cy="268" rx="29" ry="39" fill="url(#flame)"/>
+    <path d="M180 378h152l10 30H170z" fill="url(#gold)"/>
+    <rect x="248" y="408" width="16" height="32" rx="8" fill="url(#gold)"/>
   </g>
-  <path d="M356 150l11 26 28 3-21 19 6 28-24-15-25 15 7-28-21-19 28-3z" fill="#f6e3b4"/>
 </svg>
