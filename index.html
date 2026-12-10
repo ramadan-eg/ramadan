@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>رمضان — مواقيت الصلاة وختم القرآن</title>
+<title>قنديل — مواقيت الصلاة والقرآن</title>
 <meta name="theme-color" content="#07110d">
-<meta name="description" content="مواقيت الصلاة والتذكير قبل الأذان وعدّاد رمضان وختم القرآن — تشتغل أوفلاين">
+<meta name="description" content="قنديل — مواقيت الصلاة وعدّاد الإفطار وختم القرآن والأذكار. بدون إعلانات، بدون حساب، وتشتغل أوفلاين.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="رمضان">
+<meta name="apple-mobile-web-app-title" content="قنديل">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon.svg">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -219,6 +219,16 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .qtext{font-size:19px;line-height:2.3;text-align:justify;color:#f3ead6;padding:2px 2px 6px}
 .qtext .an{color:#e0bc6d;font-size:14.5px;padding:0 3px}
 
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sheet-in{width:100%;background:linear-gradient(180deg,#153a2b,#0b1d16);border-radius:20px 20px 0 0;
+  padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);border-top:1px solid rgba(224,188,109,.25)}
+.sheet-in p{margin:0 0 13px;font-size:15px;line-height:1.85;color:#f3ead6;max-height:32vh;overflow:auto}
+.sheet-btns{display:flex;gap:8px}
+.sheet-btns .btn{flex:1}
+.qtext .a{cursor:pointer;border-radius:6px}
+.qtext .a:active{background:rgba(224,188,109,.22)}
+.dua .cp.card{color:#f6e3b4;margin-right:12px}
 footer{text-align:center;font-size:11px;color:#6f8579;line-height:1.7;padding:4px 8px 0}
 footer a{color:#8ea79b}
 </style>
@@ -230,19 +240,12 @@ footer a{color:#8ea79b}
   <header class="hd">
     <div class="moon"><span class="star">✦</span></div>
     <div>
-      <h1>رمضان ١٤٤٨</h1>
+      <h1>قنديل</h1>
       <p class="loc" id="locTxt">شيبة النكارية، الزقازيق</p>
     </div>
   </header>
 
   <section class="screen on" id="s-prayer">
-    <section class="card hero">
-      <p class="lbl" id="heroLbl">فاضل على رمضان</p>
-      <div class="big"><span id="heroNum">—</span><span class="unit" id="heroUnit">يوم</span></div>
-      <p class="sub" id="heroSub"></p>
-      <p class="note" id="heroNote">يبدأ ٨ فبراير ٢٠٢٧ (متوقع) — ومعلّق على رؤية الهلال</p>
-    </section>
-
     <section class="card">
       <div class="cdrow">
         <div class="cd"><span class="cdl" id="cdLbl1">الإمساك</span><span class="cdv" id="cdVal1">—</span><span class="cds" id="cdSub1"></span></div>
@@ -251,6 +254,13 @@ footer a{color:#8ea79b}
       </div>
       <div class="prog dayp"><div id="dayBar" style="width:0"></div></div>
       <p class="note" id="cdNote"></p>
+    </section>
+
+    <section class="card hero">
+      <p class="lbl" id="heroLbl">فاضل على رمضان</p>
+      <div class="big"><span id="heroNum">—</span><span class="unit" id="heroUnit">يوم</span></div>
+      <p class="sub" id="heroSub"></p>
+      <p class="note" id="heroNote">يبدأ ٨ فبراير ٢٠٢٧ (متوقع) — ومعلّق على رؤية الهلال</p>
     </section>
 
     <section class="card">
@@ -346,16 +356,27 @@ footer a{color:#8ea79b}
     </section>
     <section class="card">
       <h2>الختم</h2>
+      <button class="btn" id="shareApp" style="width:100%;margin-bottom:10px">شارك قنديل مع أصحابك</button>
       <button class="ghost small" id="resetBtn" style="margin-top:0">مسح علامات الختم</button>
       <p class="note">علامات الأجزاء والسبحة والمواقيت كلها محفوظة على جهازك لوحده، مفيش حساب ولا سيرفر.</p>
     </section>
     <section class="card">
       <h2>عن التطبيق</h2>
-      <p class="note" style="margin-top:0">مواقيت الصلاة تتحسب على الجهاز (طريقة الهيئة المصرية العامة للمساحة) من غير أي طلب شبكة.<br>رمضان ١٤٤٨ متوقع يبدأ الاثنين ٨ فبراير ٢٠٢٧، والتاريخ الرسمي بيتحدد برؤية الهلال.<br>نص القرآن العثماني من مشروع تنزيل — tanzil.net (يُستخدم من غير تعديل، مع ذكر المصدر).</p>
+      <p class="note" style="margin-top:0">قنديل — تطبيق رمضان المجاني: بدون إعلانات، بدون حساب، وبدون تتبّع.<br>مواقيت الصلاة تتحسب على الجهاز (طريقة الهيئة المصرية العامة للمساحة) من غير أي طلب شبكة.<br>رمضان ١٤٤٨ متوقع يبدأ الاثنين ٨ فبراير ٢٠٢٧، والتاريخ الرسمي بيتحدد برؤية الهلال.<br>نص القرآن العثماني من مشروع تنزيل — tanzil.net (يُستخدم من غير تعديل، مع ذكر المصدر).</p>
     </section>
   </section>
 
-  <footer>كل حاجة بتتحسب وتتخزن على جهازك — مفيش حساب، مفيش إعلانات، ومفيش تتبّع.</footer>
+  <footer>قنديل · كل حاجة بتتحسب وتتخزن على جهازك — مفيش حساب، مفيش إعلانات، ومفيش تتبّع.</footer>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-in">
+    <p id="sheetTxt">—</p>
+    <div class="sheet-btns">
+      <button class="btn" id="cardBtn">اعمل كارت وشاركه</button>
+      <button class="ghost" id="sheetClose">إلغاء</button>
+    </div>
+  </div>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="أقسام التطبيق">
@@ -697,10 +718,18 @@ function renderDuas(){
   var box=document.getElementById('duas'),h='';
   for(var i=0;i<DUAS.length;i++){
     h+='<div class="dua"><p>'+DUAS[i].t+'</p><div class="src">'+DUAS[i].s+'</div>'+
-       '<button class="cp" data-i="'+i+'">انسخ الدعاء</button></div>';
+       '<button class="cp" data-i="'+i+'">انسخ الدعاء</button>'+
+       '<button class="cp card" data-card="'+i+'">كارت للشير</button></div>';
   }
   box.innerHTML=h;
-  var btns=box.querySelectorAll('.cp');
+  var cbs=box.querySelectorAll('[data-card]');
+  for(var c=0;c<cbs.length;c++){
+    cbs[c].addEventListener('click',function(){
+      var d=DUAS[+this.getAttribute('data-card')];
+      openSheet(d.t,d.s);
+    });
+  }
+  var btns=box.querySelectorAll('.cp[data-i]');
   for(var j=0;j<btns.length;j++){
     btns[j].addEventListener('click',function(){
       var txt=DUAS[+this.dataset.i].t,self=this;
@@ -763,13 +792,13 @@ function renderCountdown(){
   var note=document.getElementById('cdNote'),bar=document.getElementById('dayBar');
   if(!fajr||!magh){note.textContent='';return;}
   if(now<fajr){
-    lbl1.textContent='فاضل للإمساك';v1.textContent=clockStr(imsak-now);s1.textContent=cairoHM(imsak).text;
-    lbl2.textContent='فاضل للإفطار';v2.textContent=clockStr(magh-now);s2.textContent=cairoHM(magh).text;
-    note.textContent='الإمساك '+cairoHM(imsak).text+' (قبل الفجر ١٠ دقايق) · الفجر '+cairoHM(fajr).text+' · المغرب '+cairoHM(magh).text;
+    lbl1.textContent='فاضل للإمساك';v1.textContent=clockStr(imsak-now);s1.textContent=arD(cairoHM(imsak).text);
+    lbl2.textContent='فاضل للإفطار';v2.textContent=clockStr(magh-now);s2.textContent=arD(cairoHM(magh).text);
+    note.textContent='الإمساك '+arD(cairoHM(imsak).text)+' (قبل الفجر ١٠ دقايق) · الفجر '+arD(cairoHM(fajr).text)+' · المغرب '+arD(cairoHM(magh).text);
     bar.style.width='0%';
   }else if(now<magh){
-    lbl1.textContent='الصيام شغال من';v1.textContent=cairoHM(fajr).text;s1.textContent='الفجر';
-    lbl2.textContent='فاضل للإفطار';v2.textContent=clockStr(magh-now);s2.textContent=cairoHM(magh).text;
+    lbl1.textContent='الصيام شغال من';v1.textContent=arD(cairoHM(fajr).text);s1.textContent='الفجر';
+    lbl2.textContent='فاضل للإفطار';v2.textContent=clockStr(magh-now);s2.textContent=arD(cairoHM(magh).text);
     var total=magh-fajr,el=now-fajr;
     bar.style.width=Math.min(100,Math.max(0,el/total*100)).toFixed(1)+'%';
     note.textContent='ربنا يتقبل 🤲 — فاضل '+clockStr(magh-now)+' على المغرب';
@@ -861,9 +890,10 @@ function markCachedAll(){
   }).catch(function(){});
 }
 function renderSurah(o){
+  qData=o;
   var h='';
   for(var i=0;i<o.ayahs.length;i++){
-    h+='<span class="a">'+o.ayahs[i].t+' <span class="an">\u{FDFD}'+arD(o.ayahs[i].i)+'\u{FDFE}</span> </span>';
+    h+='<span class="a" data-ai="'+i+'">'+o.ayahs[i].t+' <span class="an">\uFD3F'+arD(o.ayahs[i].i)+'\uFD3E</span> </span>';
   }
   document.getElementById('qBody').innerHTML=h;
   document.getElementById('qTitle').textContent=o.name;
@@ -920,6 +950,102 @@ document.getElementById('qFilter').addEventListener('input',function(){
     var s=SURAHS[i];
     var hit=!v||s.name.indexOf(v)>=0||String(s.n)===v||arD(s.n)===v;
     rows[i].style.display=hit?'':'none';
+  }
+});
+
+
+/* ---------- share cards ---------- */
+var shareSel=null,qData=null;
+function openSheet(t,src){
+  shareSel={t:t,s:src};
+  document.getElementById('sheetTxt').textContent=t;
+  document.getElementById('sheet').hidden=false;
+}
+function closeSheet(){document.getElementById('sheet').hidden=true;}
+function wrapText(x,text,maxW){
+  var w=text.split(' '),out=[],cur='';
+  for(var i=0;i<w.length;i++){
+    var t=cur?cur+' '+w[i]:w[i];
+    if(x.measureText(t).width>maxW&&cur){out.push(cur);cur=w[i];}else{cur=t;}
+  }
+  if(cur)out.push(cur);
+  return out;
+}
+function buildCard(text,src,cb){
+  var W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;
+  var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#123024');g.addColorStop(.5,'#0a1a13');g.addColorStop(1,'#060f0b');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#f0d79f';x.beginPath();x.arc(540,240,84,0,Math.PI*2);x.fill();
+  x.fillStyle=g;x.beginPath();x.arc(506,222,80,0,Math.PI*2);x.fill();
+  for(var i=0;i<150;i++){
+    var r=Math.random()*2.6+0.8;
+    x.globalAlpha=Math.random()*.6+.2;x.fillStyle='#ffffff';
+    x.beginPath();x.arc(Math.random()*W,Math.random()*H*.8,r,0,Math.PI*2);x.fill();
+  }
+  x.globalAlpha=1;
+  x.direction='rtl';x.textAlign='center';x.textBaseline='top';
+  var fs=54,lines,maxW=850;
+  do{
+    x.font='700 '+fs+'px "Noto Naskh Arabic","Segoe UI",Tahoma,Arial';
+    lines=wrapText(x,text,maxW);
+    if(lines.length*fs*1.95<=1020)break;
+    fs-=4;
+  }while(fs>24);
+  var lh=fs*1.95,total=lines.length*lh;
+  var y=Math.max(430,(H-total)/2-40);
+  x.fillStyle='#f3ead6';
+  for(var j=0;j<lines.length;j++){x.fillText(lines[j],W/2,y+j*lh);}
+  x.font='600 34px "Noto Naskh Arabic","Segoe UI",Tahoma,Arial';
+  x.fillStyle='#e0bc6d';
+  x.fillText(src,W/2,y+total+52);
+  x.font='700 46px "Noto Naskh Arabic","Segoe UI",Tahoma,Arial';
+  x.fillStyle='#f6e3b4';x.fillText('قنديل',W/2,H-186);
+  x.font='400 28px "Noto Naskh Arabic","Segoe UI",Tahoma,Arial';
+  x.fillStyle='#9db3a8';x.fillText('مواقيت الصلاة والقرآن — بدون إعلانات',W/2,H-126);
+  x.font='400 24px Arial';x.fillStyle='#7d9488';
+  x.fillText('ramadan-eg.github.io/ramadan',W/2,H-84);
+  c.toBlob(function(b){cb(b);},'image/png');
+}
+function shareCard(){
+  if(!shareSel)return;
+  var btn=document.getElementById('cardBtn');
+  btn.textContent='بجهّز الكارت…';btn.disabled=true;
+  buildCard(shareSel.t,shareSel.s,function(blob){
+    btn.textContent='اعمل كارت وشاركه';btn.disabled=false;
+    var file=null;
+    try{file=new File([blob],'qandeel.png',{type:'image/png'});}catch(e){}
+    var data={files:file?[file]:[],title:'قنديل',text:shareSel.s+'\nقنديل — ramadan-eg.github.io/ramadan'};
+    if(file&&navigator.canShare&&navigator.canShare(data)){
+      navigator.share(data).then(closeSheet).catch(function(){});
+    }else{
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');a.href=url;a.download='qandeel.png';
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},5000);
+      closeSheet();
+    }
+  });
+}
+document.getElementById('cardBtn').addEventListener('click',shareCard);
+document.getElementById('sheetClose').addEventListener('click',closeSheet);
+document.getElementById('sheet').addEventListener('click',function(e){if(e.target===this)closeSheet();});
+document.getElementById('qBody').addEventListener('click',function(e){
+  var t=e.target;
+  while(t&&t!==this&&!(t.getAttribute&&t.getAttribute('data-ai')!==null)){t=t.parentNode;}
+  if(!t||t===this||!qData)return;
+  var i=parseInt(t.getAttribute('data-ai'),10);
+  var a=qData.ayahs[i];
+  if(!a)return;
+  openSheet(a.t,qData.name+' · آية '+arD(a.i));
+});
+document.getElementById('shareApp').addEventListener('click',function(){
+  var d={title:'قنديل',text:'قنديل — مواقيت الصلاة وعدّاد الإفطار والقرآن. بدون إعلانات وتشتغل أوفلاين.',url:'https://ramadan-eg.github.io/ramadan/'};
+  var self=this;
+  if(navigator.share){navigator.share(d).catch(function(){});}
+  else if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(d.url).then(function(){self.textContent='اتنسخ اللينك ✓';},function(){});
   }
 });
 
