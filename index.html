@@ -243,6 +243,23 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
 .qtext .a{cursor:pointer;border-radius:6px}
 .qtext .a:active{background:rgba(224,188,109,.22)}
 .dua .cp.card{color:#f6e3b4;margin-right:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+.chips button{background:rgba(255,255,255,.05);border:1px solid rgba(224,188,109,.18);color:#cddcd4;
+  border-radius:99px;padding:6px 13px;font-size:12.5px;font-family:inherit;cursor:pointer}
+.chips button.on{background:linear-gradient(180deg,#e6c883,#cf9f4e);color:#1b1405;font-weight:700;border-color:#f6e3b4}
+.adk{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid rgba(224,188,109,.09)}
+.adk:first-child{border-top:0}
+.adk p{margin:0;flex:1;font-size:15px;line-height:1.9;color:#f3ead6}
+.adk.done p{color:#7d9488}
+.adk button{flex:0 0 auto;min-width:52px;height:40px;border-radius:12px;border:1px solid rgba(224,188,109,.3);
+  background:rgba(224,188,109,.09);color:#f6e3b4;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  font-variant-numeric:tabular-nums}
+.adk.done button{background:rgba(143,191,111,.18);border-color:rgba(143,191,111,.45);color:#b8e39a}
+.salah{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:4px}
+.salah button{background:rgba(255,255,255,.05);border:1px solid rgba(224,188,109,.16);color:#cddcd4;
+  border-radius:12px;padding:10px 2px;font-family:inherit;font-size:12.5px;cursor:pointer}
+.salah button.on{background:linear-gradient(180deg,#e6c883,#cf9f4e);color:#1b1405;font-weight:700;border-color:#f6e3b4}
+.planrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 footer{text-align:center;font-size:11px;color:#6f8579;line-height:1.7;padding:4px 8px 0}
 footer a{color:#8ea79b}
 </style>
@@ -284,6 +301,12 @@ footer a{color:#8ea79b}
       </div>
       <ul class="times" id="times"></ul>
       <p class="note">محسوبة بطريقة الهيئة المصرية العامة للمساحة (الفجر ١٩.٥°، العشاء ١٧.٥°). لو مواقيت مسجدك مختلفة، اضبطها من «المزيد».</p>
+    </section>
+
+    <section class="card">
+      <h2>صلوات النهاردة</h2>
+      <div class="salah" id="salahBox"></div>
+      <p class="mini" id="salahStreak" style="margin:9px 0 0">—</p>
     </section>
 
     <section class="card">
@@ -333,6 +356,29 @@ footer a{color:#8ea79b}
       </div>
     </section>
     <section class="card">
+      <h2>خطة الختم بالصفحات</h2>
+      <div class="planrow">
+        <span class="mini">أخلص القرآن في</span>
+        <select id="planSel">
+          <option value="30">٣٠ يوم</option>
+          <option value="20">٢٠ يوم</option>
+          <option value="15">١٥ يوم</option>
+          <option value="10">١٠ أيام</option>
+          <option value="7">٧ أيام</option>
+        </select>
+      </div>
+      <p class="wt" id="planPer" style="margin:8px 0 2px">—</p>
+      <div class="prog" style="margin-top:8px"><div id="pageBar"></div></div>
+      <p class="mini" id="pageTxt" style="margin:0">—</p>
+      <div class="tb-row" style="justify-content:center;margin-top:11px">
+        <button class="ghost" id="pgMinus">− صفحة</button>
+        <span class="mini" id="pgToday">—</span>
+        <button class="ghost" id="pgPlus">+ صفحة</button>
+      </div>
+      <p class="note" id="planNote"></p>
+    </section>
+
+    <section class="card">
       <h2>الليالي الوترية — العشر الأواخر</h2>
       <div class="oddrow" id="oddBox"></div>
       <p class="note">ليلة القدر مرجّحة في الوتر من العشر الأواخر (٢١، ٢٣، ٢٥، ٢٧، ٢٩). التواريخ محسوبة على بداية رمضان المتوقعة.</p>
@@ -340,6 +386,12 @@ footer a{color:#8ea79b}
   </section>
 
   <section class="screen" id="s-adhkar">
+    <section class="card">
+      <h2>الأذكار</h2>
+      <div class="chips" id="adkChips"></div>
+      <div id="adkList"></div>
+      <button class="ghost small" id="adkReset">تصفير أذكار المجموعة</button>
+    </section>
     <section class="card">
       <h2>السبحة</h2>
       <div class="tb">
@@ -368,6 +420,13 @@ footer a{color:#8ea79b}
       <div id="adjBox"></div>
       <p class="note">ده تعديل يدوي بالدقايق على مواقيت الحساب عشان تطابق مسجدك. من −١٠ لـ +١٠ دقيقة لكل صلاة.</p>
     </section>
+    <section class="card">
+      <h2>الصيام والقضاء</h2>
+      <div class="adjrow"><label>أيام صمتها</label><div class="step"><button data-f="f" data-d="-1">−</button><span class="v" id="fastV">٠</span><button data-f="f" data-d="1">+</button></div></div>
+      <div class="adjrow"><label>أيام عليك قضاء</label><div class="step"><button data-f="q" data-d="-1">−</button><span class="v" id="qadaV">٠</span><button data-f="q" data-d="1">+</button></div></div>
+      <p class="note">عدّاد بسيط على جهازك، مفيش أي حساب ولا مزامنة.</p>
+    </section>
+
     <section class="card">
       <h2>الختم</h2>
       <button class="btn" id="shareApp" style="width:100%;margin-bottom:10px">شارك سكينة مع أصحابك</button>
@@ -680,6 +739,11 @@ document.getElementById('wardBtn').addEventListener('click',function(){
   var a=khatmaArr();a[w-1]=true;set('khatma',a);renderKhatma();
 });
 
+document.getElementById('planSel').addEventListener('change',function(){
+  set('plan',{days:parseInt(this.value,10)});renderPlan();
+});
+document.getElementById('pgPlus').addEventListener('click',function(){addPages(1);});
+document.getElementById('pgMinus').addEventListener('click',function(){addPages(-1);});
 document.getElementById('resetBtn').addEventListener('click',function(){
   if(confirm('تمسح كل علامات الختم؟')){set('khatma',null);renderKhatma();}
 });
@@ -713,9 +777,10 @@ var TASBIH=['سبحان الله','الحمد لله','الله أكبر','لا 
 function tbState(){var o=get('tasbih',null);if(!o)o={i:0,n:0,t:33};return o;}
 function renderTb(){
   var o=tbState();
+  var tot=o.tot||0,goal=o.goal||100;
   document.getElementById('tbName').textContent=TASBIH[o.i%TASBIH.length];
   document.getElementById('tbBtn').textContent=o.n;
-  document.getElementById('tbMeta').textContent='الهدف '+o.t+' — فاضل '+Math.max(0,o.t-o.n);
+  document.getElementById('tbMeta').textContent='الهدف '+arD(o.t)+' — فاضل '+arD(Math.max(0,o.t-o.n))+' · إجمالي النهاردة '+arD(tot)+' / '+arD(goal);
 }
 
 /* ---------- ad3eya ---------- */
@@ -770,7 +835,8 @@ function showScreen(name){
   for(var j=0;j<btns.length;j++){btns[j].className=(btns[j].getAttribute('data-go')===name)?'on':'';}
   window.scrollTo(0,0);
   if(name==='quran')renderSurahList();
-  if(name==='khatma')renderKhatma();
+  if(name==='khatma'){renderKhatma();renderPlan();}
+  if(name==='adhkar'){renderAdk();renderSalah();}
 }
 function go(name){
   if(location.hash==='#'+name||location.hash==='#/'+name){showScreen(name);}
@@ -1063,9 +1129,162 @@ document.getElementById('shareApp').addEventListener('click',function(){
   }
 });
 
+
+/* ---------- prayer tracking ---------- */
+var SNAMES=['الفجر','الظهر','العصر','المغرب','العشاء'];
+function dkey(d){return d.y+'-'+d.m+'-'+d.d;}
+function salahAll(){return get('salah',{});}
+function salahToday(){
+  var k=dkey(cairoDate(new Date())),a=salahAll(),v=a[k];
+  if(!v||v.length!==5){v=[false,false,false,false,false];}
+  return v;
+}
+function renderSalah(){
+  var v=salahToday(),h='';
+  for(var i=0;i<5;i++){
+    h+='<button data-s="'+i+'" class="'+(v[i]?'on':'')+'">'+(v[i]?'✓ ':'')+SNAMES[i]+'</button>';
+  }
+  document.getElementById('salahBox').innerHTML=h;
+  var bs=document.querySelectorAll('#salahBox button');
+  for(var j=0;j<bs.length;j++){
+    bs[j].addEventListener('click',function(){
+      var i=+this.getAttribute('data-s'),v2=salahToday();
+      v2[i]=!v2[i];
+      var a=salahAll();a[dkey(cairoDate(new Date()))]=v2;set('salah',a);renderSalah();
+    });
+  }
+  // streak: consecutive days (ending today or yesterday) with all five
+  var a2=salahAll(),t=cairoDate(new Date()),streak=0,cur=t;
+  for(var d=0;d<400;d++){
+    var vv=a2[dkey(cur)];
+    var full=vv&&vv.length===5&&vv[0]&&vv[1]&&vv[2]&&vv[3]&&vv[4];
+    if(full){streak++;}
+    else if(d===0){/* today may still be incomplete, keep going */}
+    else break;
+    cur=addDays(cur,-1);
+  }
+  var done=salahToday().filter(Boolean).length;
+  document.getElementById('salahStreak').textContent=(done===5?'كملت الخمس صلوات النهاردة 🤲 · ':'خلصت '+arD(done)+' من ٥ · ')+'سلسلة '+arD(streak)+' يوم';
+}
+
+/* ---------- khatma plan (pages) ---------- */
+var TOTAL_PAGES=604;
+function planDays(){var p=get('plan',null);return (p&&p.days)?p.days:30;}
+function pagesMap(){var o=get('pages',null);return (o&&typeof o==='object')?o:{};}
+function pagesTotal(){var o=pagesMap(),n=0;for(var k in o)n+=o[k];return n;}
+function pagesToday(){var o=pagesMap();return o[dkey(cairoDate(new Date()))]||0;}
+function renderPlan(){
+  var days=planDays(),per=Math.ceil(TOTAL_PAGES/days),tot=pagesTotal(),td=pagesToday();
+  document.getElementById('planSel').value=String(days);
+  document.getElementById('planPer').textContent='اقرأ '+arD(per)+' صفحة كل يوم';
+  document.getElementById('pageBar').style.width=Math.min(100,tot/TOTAL_PAGES*100).toFixed(1)+'%';
+  document.getElementById('pageTxt').textContent='خلصت '+arD(tot)+' من '+arD(TOTAL_PAGES)+' صفحة';
+  document.getElementById('pgToday').textContent='النهاردة: '+arD(td)+' / '+arD(per);
+  var t=cairoDate(new Date()),sd=diffDays(RAMADAN,t);
+  var note=document.getElementById('planNote');
+  if(sd>=0){
+    var expected=Math.min(TOTAL_PAGES,per*(sd+1)),behind=expected-tot;
+    note.textContent=behind>0?('متأخر بـ'+arD(behind)+' صفحة — اقرأهم عشان تخلص في الميعاد.'):'ماشي في الميعاد، ربنا يعينك.';
+  }else{
+    note.textContent='الخطة بتبدأ من أول يوم رمضان.';
+  }
+}
+function addPages(n){
+  var o=pagesMap(),k=dkey(cairoDate(new Date()));
+  o[k]=Math.max(0,(o[k]||0)+n);
+  if(o[k]===0)delete o[k];
+  set('pages',o);renderPlan();
+}
+
+/* ---------- adhkar sets ---------- */
+var ADK=[
+ {id:'morning',name:'الصباح',items:[
+  {t:'أَصْبَحْنَا وَأَصْبَحَ المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ',n:1},
+  {t:'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',n:1},
+  {t:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ',n:1},
+  {t:'بِسْمِ اللهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ',n:3},
+  {t:'أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',n:3},
+  {t:'سُبْحَانَ اللهِ وَبِحَمْدِهِ',n:100}]},
+ {id:'evening',name:'المساء',items:[
+  {t:'أَمْسَيْنَا وَأَمْسَى المُلْكُ لِلَّهِ، وَالحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ',n:1},
+  {t:'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ المَصِيرُ',n:1},
+  {t:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ',n:1},
+  {t:'بِسْمِ اللهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ',n:3},
+  {t:'أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',n:3},
+  {t:'سُبْحَانَ اللهِ وَبِحَمْدِهِ',n:100}]},
+ {id:'prayer',name:'بعد الصلاة',items:[
+  {t:'أَسْتَغْفِرُ اللهَ',n:3},
+  {t:'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الجَلَالِ وَالإِكْرَامِ',n:1},
+  {t:'سُبْحَانَ اللهِ',n:33},
+  {t:'الحَمْدُ لِلَّهِ',n:33},
+  {t:'اللهُ أَكْبَرُ',n:33},
+  {t:'لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',n:1}]},
+ {id:'sleep',name:'النوم',items:[
+  {t:'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',n:1},
+  {t:'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ',n:3},
+  {t:'سُبْحَانَ اللهِ',n:33},
+  {t:'الحَمْدُ لِلَّهِ',n:33},
+  {t:'اللهُ أَكْبَرُ',n:34},
+  {t:'أَسْتَغْفِرُ اللهَ وَأَتُوبُ إِلَيْهِ',n:3}]}
+];
+var adkCur='morning';
+function adkState(){var o=get('adk',null);return (o&&typeof o==='object')?o:{};}
+function adkCounts(id){var o=adkState(),c=o[id];var set=null;for(var i=0;i<ADK.length;i++)if(ADK[i].id===id)set=ADK[i];
+  if(!c||c.length!==set.items.length){c=[];for(var j=0;j<set.items.length;j++)c.push(0);}
+  return c;}
+function renderAdk(){
+  var chips=document.getElementById('adkChips'),h='';
+  for(var i=0;i<ADK.length;i++){
+    h+='<button data-set="'+ADK[i].id+'" class="'+(ADK[i].id===adkCur?'on':'')+'">'+ADK[i].name+'</button>';
+  }
+  chips.innerHTML=h;
+  var cb=chips.querySelectorAll('button');
+  for(var j=0;j<cb.length;j++){
+    cb[j].addEventListener('click',function(){adkCur=this.getAttribute('data-set');renderAdk();});
+  }
+  var set=null;for(var k=0;k<ADK.length;k++)if(ADK[k].id===adkCur)set=ADK[k];
+  var c=adkCounts(adkCur),box=document.getElementById('adkList'),html='';
+  for(var m=0;m<set.items.length;m++){
+    var it=set.items[m],done=c[m]>=it.n;
+    html+='<div class="adk'+(done?' done':'')+'"><p>'+it.t+'</p><button data-i="'+m+'">'+(done?'✓':arD(it.n-c[m]))+'</button></div>';
+  }
+  box.innerHTML=html;
+  var bs=box.querySelectorAll('button');
+  for(var n=0;n<bs.length;n++){
+    bs[n].addEventListener('click',function(){
+      var i=+this.getAttribute('data-i'),c2=adkCounts(adkCur),o=adkState();
+      if(c2[i]<set.items[i].n){c2[i]++;}
+      o[adkCur]=c2;set('adk',o);
+      if(navigator.vibrate){try{navigator.vibrate(10);}catch(e){}}
+      renderAdk();
+    });
+  }
+}
+document.getElementById('adkReset').addEventListener('click',function(){
+  var o=adkState();delete o[adkCur];set('adk',o);renderAdk();
+});
+
+/* ---------- fasting / qada ---------- */
+function renderFast(){
+  var f=get('fast',0)||0,q=get('qada',0)||0;
+  document.getElementById('fastV').textContent=arD(f);
+  document.getElementById('qadaV').textContent=arD(q);
+}
+(function(){
+  var bs=document.querySelectorAll('[data-f]');
+  for(var i=0;i<bs.length;i++){
+    bs[i].addEventListener('click',function(){
+      var k=this.getAttribute('data-f'),d=parseInt(this.getAttribute('data-d'),10);
+      if(k==='f'){var f=Math.max(0,Math.min(30,(get('fast',0)||0)+d));set('fast',f);}
+      else{var q=Math.max(0,(get('qada',0)||0)+d);set('qada',q);}
+      renderFast();
+    });
+  }
+})();
+
 /* ---------- boot ---------- */
 document.getElementById('tbBtn').addEventListener('click',function(){
-  var o=tbState();o.n=(o.n||0)+1;set('tasbih',o);renderTb();
+  var o=tbState();o.n=(o.n||0)+1;o.tot=(o.tot||0)+1;set('tasbih',o);renderTb();
   if(navigator.vibrate){try{navigator.vibrate(12);}catch(e){}}
 });
 document.getElementById('tbReset').addEventListener('click',function(){
@@ -1075,9 +1294,10 @@ document.getElementById('tbNext').addEventListener('click',function(){
   var o=tbState();o.i=((o.i||0)+1)%TASBIH.length;o.n=0;o.t=[33,99,100][o.i%3]||33;set('tasbih',o);renderTb();
 });
 buildSky();renderNotifUI();renderOffsets();renderAdj();renderAll();renderTb();renderDuas();renderOdd();
+renderSalah();renderPlan();renderAdk();renderFast();
 route();
 setInterval(renderCountdown,1000);
-setInterval(function(){renderHero();renderTimes();renderOdd();},20000);
+setInterval(function(){renderHero();renderTimes();renderOdd();renderPlan();},20000);
 setInterval(scheduleNotifications,15*60000);
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
