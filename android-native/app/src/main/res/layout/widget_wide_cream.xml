@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:textDirection="rtl"
+    android:orientation="vertical"
+    android:background="@drawable/w_bg_cream"
+    android:padding="8dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/w_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#8A5A22"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="المغرب" />
+        <TextView
+            android:id="@+id/w_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:textColor="#22332B"
+            android:maxLines="1"
+            android:text="١٦:٥٣" />
+        <Chronometer
+            android:id="@+id/w_cd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="end"
+            android:fontFamily="@font/widget_digits"
+            android:textSize="14sp"
+            android:textColor="#A4702C"
+            android:maxLines="1" />
+    </LinearLayout>
+    <ProgressBar
+        android:id="@+id/w_bar"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_marginTop="5dp"
+        android:max="100"
+        android:indeterminate="false"
+        android:progressDrawable="@drawable/w_bar_cream" />
+</LinearLayout>
