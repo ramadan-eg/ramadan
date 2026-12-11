@@ -464,6 +464,7 @@ body.day .ward{background:rgba(224,163,91,.18)!important;border-color:rgba(160,1
 body.day .ward .wt{color:#3d2708!important}
 body.day .ward .lbl2{color:#7a4a12!important}
 body.day .planrow{color:#22332b!important}
+body.adhanOpen{padding-top:calc(var(--adhanH,0px) + 8px)}
 #adhanBar{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:99;
   display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:11px 13px;border-radius:14px;
   background:linear-gradient(180deg,rgba(30,42,36,.96),rgba(18,26,22,.96));border:1px solid rgba(224,188,109,.5);
@@ -2101,8 +2102,16 @@ function adhanBar(name,timeTxt,sub){
   d.innerHTML='<b>'+name+' — '+timeTxt+'</b><span>'+sub+'</span>'+
     '<button id="adhanPlay">\u25B6 شغّل الأذان</button><button id="adhanX" aria-label="إغلاق">\u2715</button>';
   document.body.appendChild(d);
+  var h=Math.round(d.getBoundingClientRect().height)||0;
+  document.documentElement.style.setProperty('--adhanH',h+'px');
+  document.body.classList.add('adhanOpen');
+  function close(){
+    document.body.classList.remove('adhanOpen');
+    document.documentElement.style.setProperty('--adhanH','0px');
+    if(d.parentNode)d.parentNode.removeChild(d);
+  }
   var x=document.getElementById('adhanX'),pl=document.getElementById('adhanPlay');
-  if(x)x.addEventListener('click',function(){if(d.parentNode)d.parentNode.removeChild(d);});
+  if(x)x.addEventListener('click',close);
   if(pl)pl.addEventListener('click',function(){
     if(!playAdhan())this.textContent='الصوت مش متحمّل في النسخة دي';
   });
