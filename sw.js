@@ -1,4 +1,4 @@
-const CACHE = 'ramadan-v37';
+const CACHE = 'ramadan-v38';
 const ASSETS = ['./', './index.html', './engine.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './fonts/cairo-400.woff2', './fonts/cairo-700.woff2', './fonts/amiri-400.woff2', './fonts/naskh-400.woff2'];
 
 // Downloads must never be answered by the service worker. When the cached page
@@ -8,7 +8,7 @@ const PASSTHROUGH = /\.(apk|aab|xapk|ipa|zip|dmg|exe)$/i;
 // --- offline Quran -------------------------------------------------------
 // The page fetches each surah once and keeps it in this cache. Warming the
 // likely ones at install means the mushaf opens with no connection at all.
-const QCACHE = 'ramadan-quran-v2';
+const QCACHE = 'ramadan-quran-v1'; // must match QCACHE in index.html: the page reads this cache itself
 const QAPI = 'https://api.alquran.cloud/v1/surah/';
 // pages 1-2 of the mushaf, where the khatma plan starts, then what people open
 // on a Friday or in a hurry. Everything else warms in the background below.
@@ -23,7 +23,12 @@ function withTimeout(p, ms) {
 async function warmSurah(n) {
   try {
     const c = await caches.open(QCACHE);
-    if (await c.match(qKey(n))) return;
+    const hit = await c.match(qKey(n));
+    if (hit) {
+      // an older warm stored the API's own «سُورَةُ …» title; replace those once
+      const cur = await hit.clone().json().catch(() => null);
+      if (cur && cur.name && !/^\u0633\u064f\u0648\u0631\u064e\u0629\u064f/.test(cur.name)) return;
+    }
     const r = await fetch(QAPI + n + '/quran-uthmani', { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
