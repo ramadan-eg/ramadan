@@ -1,5 +1,5 @@
-const CACHE = 'ramadan-v38';
-const ASSETS = ['./', './index.html', './engine.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './fonts/cairo-400.woff2', './fonts/cairo-700.woff2', './fonts/amiri-400.woff2', './fonts/naskh-400.woff2'];
+const CACHE = 'ramadan-v39';
+const ASSETS = ['./index.html', './engine.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './fonts/cairo-400.woff2', './fonts/cairo-700.woff2', './fonts/amiri-400.woff2', './fonts/naskh-400.woff2'];
 
 // Downloads must never be answered by the service worker. When the cached page
 // answers an .apk link, the browser shows the app's HTML instead of saving the file.
@@ -12,7 +12,12 @@ const QCACHE = 'ramadan-quran-v1'; // must match QCACHE in index.html: the page 
 const QAPI = 'https://api.alquran.cloud/v1/surah/';
 // pages 1-2 of the mushaf, where the khatma plan starts, then what people open
 // on a Friday or in a hurry. Everything else warms in the background below.
-const QFIRST = [1, 2, 18, 36, 55, 67, 112, 113, 114];
+const QFIRST = [1, 2, 36, 112, 113, 114];
+// the rest, most-read first: يس، الكهف، الملك، الرحمن، then جزء عمّ, then the long ones
+const QORDER = [...new Set([36, 18, 67, 55, 2, 1].concat(
+  Array.from({ length: 114 - 78 + 1 }, (_, i) => 78 + i),
+  Array.from({ length: 78 - 1 }, (_, i) => 1 + i)
+))];
 
 const qKey = (n) => new URL('./__quran/' + n, self.registration.scope).href;
 
@@ -40,22 +45,16 @@ async function warmSurah(n) {
   } catch (e) { /* offline or API down: the page falls back to its own fetch */ }
 }
 
-async function warmFile(path) {
-  try {
-    const c = await caches.open(CACHE);
-    const url = new URL(path, self.registration.scope).href;
-    if (await c.match(url)) return;
-    const r = await fetch(url, { cache: 'no-store' });
-    if (r.ok) await c.put(url, r);
-  } catch (e) { /* offline: nothing to do */ }
-}
 
 async function warmRest() {
   if (self.navigator && self.navigator.onLine === false) return;
-  await warmFile('./adhan.mp3'); // so the adhan also plays with no connection
-  for (let n = 1; n <= 114; n++) {
+  const c = self.navigator && self.navigator.connection;
+  if (c && (c.saveData || c.effectiveType === 'slow-2g' || c.effectiveType === '2g')) return;
+  // let the page finish painting and settle first; the Quran is not needed in the first seconds
+  await new Promise((r) => setTimeout(r, 12000));
+  for (const n of QORDER) {
     await warmSurah(n);
-    await new Promise((r) => setTimeout(r, 150));
+    await new Promise((r) => setTimeout(r, 700));
   }
 }
 
