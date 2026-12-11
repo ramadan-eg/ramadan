@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.widget.Toast;
 
 /**
  * Android 12+ asks the user for two separate permissions before an alert can be trusted
@@ -90,6 +91,13 @@ final class Reliability {
                 a.startActivity(i);
             } catch (Exception ignored) {
             }
+        }
+    }
+
+    static void toast(Activity a, String msg) {
+        try {
+            Toast.makeText(a, msg, Toast.LENGTH_LONG).show();
+        } catch (Exception ignored) {
         }
     }
 }
