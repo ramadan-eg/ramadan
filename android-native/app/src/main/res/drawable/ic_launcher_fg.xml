@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher foreground: gold crescent + star, drawn to fill the 72dp safe
+     zone of the 108dp adaptive-icon canvas. The crescent is a single even-odd
+     path (outer circle minus an offset circle); the previous version used two
+     arcs that resolved to the same circle, so it rendered with zero area. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#F0CF94"
-        android:pathData="M64,32a22,22 0 1,0 0,44a17.4,17.4 0 1,1 0,-44z" />
+    <path android:fillColor="#F0CF94" android:fillType="evenOdd"
+        android:pathData="M50,23a31,31 0 1,0 0.01,0z M68,22.5a27.5,27.5 0 1,0 0.01,0z" />
     <path android:fillColor="#FFB35C"
-        android:pathData="M76,40l2.2,5.2l5.6,0.5l-4.2,3.7l1.2,5.5l-4.8,-2.9l-4.8,2.9l1.2,-5.5l-4.2,-3.7l5.6,-0.5z" />
+        android:pathData="M70.0,37.0 L72.12,43.09 L78.56,43.22 L73.42,47.11 L75.29,53.28 L70.0,49.6 L64.71,53.28 L66.58,47.11 L61.44,43.22 L67.88,43.09z" />
 </vector>
