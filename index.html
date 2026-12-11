@@ -753,6 +753,22 @@ body.day .times li.next .in{color:#a4702c!important;-webkit-text-fill-color:#a47
       <p class="note" style="margin-top:2px">الصوت بيشتغل والتطبيق مفتوح قدامك بس — المتصفح مش بيسمح بغير كده. لما تقفل الصفحة أو تقفل الموبايل مفيش صوت من الموقع؛ تطبيق الأندرويد هو اللي بينبّه والتطبيق مقفول.</p>
       <p class="note">الخط والحجم بيتطبقوا على كل الصفحات. الخطوط محمّلة جوه التطبيق (مفيش تحميل من النت)، وبتتحفظ على جهازك.</p>
     </section>
+    <section class="card" id="devAdhanCard" hidden>
+      <h2>أذان من جهازك</h2>
+      <div class="adjrow" style="border-top:0;padding-top:0"><label>الصوت الحالي</label><span class="mini" id="devAdhanName">أذان التطبيق</span></div>
+      <div class="chips" style="margin-top:9px">
+        <button data-devadhan="pick">اختار ملف</button>
+        <button data-devadhan="preview">اسمع</button>
+        <button data-devadhan="stop">وقف</button>
+        <button data-devadhan="reset">رجّع أذان التطبيق</button>
+      </div>
+      <p class="note">بيتطبّق على تنبيه الأذان جوه التطبيق. لو الملف اتمسح أو اتنقل، التطبيق بيرجع لصوته لوحده.</p>
+    </section>
+    <section class="card" id="devRelCard" hidden>
+      <h2>تنبيهات الموبايل</h2>
+      <button class="ghost" id="devRelBtn" style="width:100%">افتح إعدادات البطارية والتنبيهات</button>
+      <p class="note">شاومي وسامسونج بيقفلوا التنبيهات من غير ما يقولوا. من الشاشة دي تسمح للتطبيق إنه ينبّه في معاده.</p>
+    </section>
     <section class="card">
       <h2>ضبط المواقيت (تعديل يدوي)</h2>
       <div id="adjBox"></div>
@@ -2124,6 +2140,39 @@ renderAdhanToggle();
 scheduleAdhan();
 setInterval(scheduleAdhan,10*60000);
 if(/[?&]test=adhan/.test(location.search))setTimeout(function(){adhanBar('الفجر','٥:٠٧ ص','حان الآن وقت الفجر');},1500);
+
+/* ---------- native bridge: only inside the Android app ---------- */
+(function(){
+  var S=window.Sakina;if(!S)return;
+  var card=document.getElementById('devAdhanCard'),rel=document.getElementById('devRelCard');
+  function refresh(){
+    var el=document.getElementById('devAdhanName');if(!el)return;
+    var n='';try{n=S.adhanName?S.adhanName():'';}catch(e){n='';}
+    el.textContent=n||'أذان التطبيق';
+  }
+  if(card){
+    card.removeAttribute('hidden');
+    card.addEventListener('click',function(e){
+      var t=e.target,b=null;
+      while(t&&t!==card){if(t.getAttribute&&t.getAttribute('data-devadhan')){b=t;break;}t=t.parentNode;}
+      if(!b)return;
+      var a=b.getAttribute('data-devadhan');
+      try{
+        if(a==='pick'&&S.pickAdhan)S.pickAdhan();
+        else if(a==='preview'&&S.previewAdhan)S.previewAdhan();
+        else if(a==='stop'&&S.stopAdhan)S.stopAdhan();
+        else if(a==='reset'&&S.clearAdhan){S.clearAdhan();refresh();}
+      }catch(err){}
+    });
+    window.SakinaAdhanPicked=function(){refresh();};
+    refresh();
+  }
+  if(rel){
+    rel.removeAttribute('hidden');
+    var rb=document.getElementById('devRelBtn');
+    if(rb)rb.addEventListener('click',function(){try{if(S.openReliability)S.openReliability();}catch(e){}});
+  }
+})();
 
 route();
 setInterval(renderCountdown,1000);
