@@ -1,12 +1,16 @@
 name: سكينة — تطبيق أندرويد
 
+# يبني التطبيق من المصادر ويتحقق إنها بتتبني فعلاً.
+# مش بينشر أي ملف في الريلز: النشر بيتعمل من نسخة موقّعة بمفتاح sakina المعروف،
+# عشان البناء الآلي ما يستبدلش ملف الإصدار بمفتاح تاني ويكسر التحديث عند الناس.
+
 on:
   push:
     tags: ['v*.*.*']
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -28,33 +32,32 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      - name: تحضير الأصول (الموقع + خط الأرقام + الأيقونات)
+        working-directory: android-native
+        run: |
+          set -e
+          mkdir -p app/src/main/assets/www app/src/main/res/font app/src/main/res/drawable app/src/main/res/mipmap-xhdpi
+          cp ../index.html ../engine.js ../sw.js ../manifest.webmanifest ../icon-192.png ../icon-512.png ../icon.svg app/src/main/assets/www/
+          cp -r ../fonts app/src/main/assets/www/
+          cp ../icon-512.png app/src/main/res/drawable/ic_launcher.png
+          cp ../icon-512.png app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          base64 -d app/src/main/res/font-b64/widget_digits.ttf.b64 > app/src/main/res/font/widget_digits.ttf
+          ls -l app/src/main/assets/adhan app/src/main/assets/www/adhan.mp3 app/src/main/res/font/widget_digits.ttf
+
       - name: Build
         working-directory: android-native
         run: gradle assembleRelease --no-daemon --stacktrace
 
-      - name: Sign
-        id: sign
-        env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Verify the result
+        working-directory: android-native
         run: |
           set -e
-          VER="${GITHUB_REF_NAME#v}"
-          BT="$ANDROID_HOME/build-tools/36.0.0"
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/ks.jks"
-          UNSIGNED=$(find android-native/app/build/outputs/apk/release -name '*-unsigned.apk' | head -1)
-          "$BT/zipalign" -f -p 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/ks.jks" \
-            --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" \
-            --out "sakina-$VER.apk" "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" verify --print-certs "sakina-$VER.apk"
-          echo "apk=sakina-$VER.apk" >> "$GITHUB_OUTPUT"
+          APK=$(find app/build/outputs/apk/release -name '*-unsigned.apk' | head -1)
+          ls -l "$APK"
+          sha256sum "$APK"
+          unzip -l "$APK" | grep -E 'assets/adhan|assets/www/adhan|res/font/widget_digits|assets/LICENSES.txt'
 
-      - name: Publish release asset
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="$GITHUB_REF_NAME"
-          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --title "سكينة ${TAG#v}" --notes "بناء آلي من المستودع"
-          gh release upload "$TAG" "${{ steps.sign.outputs.apk }}" --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sakina-unsigned-apk
+          path: android-native/app/build/outputs/apk/release/*-unsigned.apk
