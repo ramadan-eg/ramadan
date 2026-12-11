@@ -1,4 +1,4 @@
-const CACHE = 'ramadan-v30';
+const CACHE = 'ramadan-v31';
 const ASSETS = ['./', './index.html', './engine.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './fonts/cairo-400.woff2', './fonts/cairo-700.woff2', './fonts/amiri-400.woff2', './fonts/naskh-400.woff2'];
 
 self.addEventListener('install', (e) => {
