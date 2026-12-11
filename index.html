@@ -458,7 +458,12 @@ body.day .chips button{background:rgba(160,120,60,.07)!important;color:#3a4a42!i
 body.day .chips button.on{background:linear-gradient(180deg,#f0cf94,#c98a3f)!important;color:#2a1a05!important}
 body.day select{background:rgba(255,255,255,.75)!important;color:#22332b!important;border-color:rgba(160,120,60,.3)!important}
 body.day .kpresets button{background:rgba(255,255,255,.7)!important;color:#22332b!important;border-color:rgba(160,120,60,.3)!important}
-body.day .kpresets span{color:#6b7a71!important}
+body.day .kpresets span{color:#4a5b52!important}
+body.day .kpresets b{color:#22332b!important}
+body.day .ward{background:rgba(224,163,91,.18)!important;border-color:rgba(160,120,60,.38)!important}
+body.day .ward .wt{color:#3d2708!important}
+body.day .ward .lbl2{color:#7a4a12!important}
+body.day .planrow{color:#22332b!important}
 body.day .adk p{color:#22332b}
 /* --- offline banner --- */
 #offBar{position:fixed;top:0;left:0;right:0;z-index:80;background:#8a5a22;color:#fff5e3;
@@ -1496,7 +1501,10 @@ function setImm(on){
     setTimeout(fitPage,60);
   }
 }
-document.getElementById('mImm').addEventListener('click',function(){setImm(true);});
+document.getElementById('mImm').addEventListener('click',function(){
+  setImm(true);
+  try{if(typeof renderPage==='function')renderPage(mPageIdx||1,0);}catch(e){}
+});
 document.getElementById('mPage').addEventListener('click',function(e){
   var t=e.target;
   while(t&&t!==this&&!(t.getAttribute&&t.getAttribute('data-ai')!==null)){t=t.parentNode;}
@@ -2050,4 +2058,4 @@ if('serviceWorker' in navigator){
 })();
 </script>
 </body>
-                                                                    </html>
+                        </html>
