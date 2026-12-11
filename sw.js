@@ -1,4 +1,4 @@
-const CACHE = 'ramadan-v39';
+const CACHE = 'ramadan-v41';
 const ASSETS = ['./index.html', './engine.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './fonts/cairo-400.woff2', './fonts/cairo-700.woff2', './fonts/amiri-400.woff2', './fonts/naskh-400.woff2'];
 
 // Downloads must never be answered by the service worker. When the cached page
@@ -32,30 +32,42 @@ async function warmSurah(n) {
     if (hit) {
       // an older warm stored the API's own «سُورَةُ …» title; replace those once
       const cur = await hit.clone().json().catch(() => null);
-      if (cur && cur.name && !/^\u0633\u064f\u0648\u0631\u064e\u0629\u064f/.test(cur.name)) return;
+      if (cur && cur.name && !/^\u0633\u064f\u0648\u0631\u064e\u0629\u064f/.test(cur.name)) return false;
     }
     const r = await fetch(QAPI + n + '/quran-uthmani', { cache: 'no-store' });
-    if (!r.ok) return;
+    if (!r.ok) return false;
     const j = await r.json();
     const ayahs = j.data.ayahs.map((a) => ({ i: a.numberInSurah, t: a.text }));
     // the page prints this name after «سورة», and the API already starts it with «سُورَةُ»
     const name = String(j.data.name || '').replace(/^\u0633\u064f\u0648\u0631\u064e\u0629\u064f\s*/u, '').trim();
     const body = JSON.stringify({ n: n, name: name || j.data.name, ayahs: ayahs });
     await c.put(qKey(n), new Response(body, { headers: { 'content-type': 'application/json' } }));
-  } catch (e) { /* offline or API down: the page falls back to its own fetch */ }
+    return true;
+  } catch (e) { return false; /* offline or API down: the page falls back to its own fetch */ }
 }
 
 
-async function warmRest() {
-  if (self.navigator && self.navigator.onLine === false) return;
+let warmCursor = 0;
+
+// Chrome stops a service worker when it has been idle, so a single long loop
+// cannot be relied on to finish 114 surahs. Every page open nudges the next
+// batch along instead, which also keeps the traffic gentle.
+async function warmBatch(limit) {
   const c = self.navigator && self.navigator.connection;
   if (c && (c.saveData || c.effectiveType === 'slow-2g' || c.effectiveType === '2g')) return;
-  // let the page finish painting and settle first; the Quran is not needed in the first seconds
-  await new Promise((r) => setTimeout(r, 12000));
-  for (const n of QORDER) {
-    await warmSurah(n);
-    await new Promise((r) => setTimeout(r, 700));
+  let done = 0, tries = 0;
+  while (warmCursor < QORDER.length && done < limit && tries < 400) {
+    // a surah already in the cache does not use up the batch
+    if (await warmSurah(QORDER[warmCursor++])) done++;
+    tries++;
+    await new Promise((r) => setTimeout(r, 400));
   }
+}
+
+async function warmRest() {
+  if (self.navigator && self.navigator.onLine === false) return;
+  await new Promise((r) => setTimeout(r, 4000)); // let the page paint first
+  await warmBatch(QORDER.length);
 }
 
 self.addEventListener('install', (e) => {
@@ -87,6 +99,7 @@ self.addEventListener('fetch', (e) => {
   // pages: try the network first so a new version shows up on the next open,
   // fall back to the cached copy when offline.
   if (req.mode === 'navigate') {
+    e.waitUntil(warmBatch(8));
     e.respondWith(
       fetch(req).then((res) => {
         const copy = res.clone();
