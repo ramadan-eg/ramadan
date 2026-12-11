@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.Window;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -84,6 +85,11 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl(BASE + "index.html");
+        web.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void openReliability() {
+                runOnUiThread(() -> Reliability.show(MainActivity.this));
+            }
+        }, "Sakina");
         UpdateChecker.checkQuietly(this);
     }
 
@@ -141,5 +147,6 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         Alerts.scheduleAll(this);
+        Reliability.maybeShow(this);
     }
 }
