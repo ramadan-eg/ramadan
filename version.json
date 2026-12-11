@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "1.2.2",
-  "apk": "https://github.com/ramadan-eg/ramadan/releases/download/v1.2.2/sakina-1.2.2.apk",
-  "notes": "نسخة جديدة من سكينة: ويدجت بستة أشكال وأرقام عربية. التحديث بيحافظ على الختمة والعلامة والإعدادات."
+  "versionCode": 6,
+  "versionName": "1.2.3",
+  "apk": "https://github.com/ramadan-eg/ramadan/releases/download/v1.2.3/sakina-1.2.3.apk",
+  "notes": "نسخة جديدة من سكينة: ويدجت بستة أشكال، والعدّاد بالساعات والدقايق وبينزل ثانية بثانية في آخر دقيقة. التحديث بيحافظ على الختمة والعلامة والإعدادات."
 }
