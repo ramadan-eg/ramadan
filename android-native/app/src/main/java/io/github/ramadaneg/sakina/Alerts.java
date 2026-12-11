@@ -13,16 +13,27 @@ import java.util.TimeZone;
 /** Schedules native prayer alerts with AlarmManager so they fire with the app closed. */
 final class Alerts {
     static final String CHANNEL = "adhan";
+    /** Silent channel: used when the bundled adhan recording plays, so no system tone plays under it. */
+    static final String CHANNEL_ADHAN = "adhan_audio";
     private static final int DAYS = 7;
 
     static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        if (nm == null || nm.getNotificationChannel(CHANNEL) != null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "تنبيه الصلاة", NotificationManager.IMPORTANCE_HIGH);
-        ch.setDescription("تنبيه قبل الأذان");
-        ch.enableVibration(true);
-        nm.createNotificationChannel(ch);
+        if (nm == null) return;
+        if (nm.getNotificationChannel(CHANNEL) == null) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "تنبيه الصلاة", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("تنبيه قبل الأذان");
+            ch.enableVibration(true);
+            nm.createNotificationChannel(ch);
+        }
+        if (nm.getNotificationChannel(CHANNEL_ADHAN) == null) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL_ADHAN, "تنبيه الصلاة مع الأذان", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("تنبيه قبل الأذان، الصوت بييجي من ملف الأذان جوه التطبيق");
+            ch.setSound(null, null);
+            ch.enableVibration(true);
+            nm.createNotificationChannel(ch);
+        }
     }
 
     static void scheduleAll(Context c) {
@@ -52,21 +63,37 @@ final class Alerts {
                         .setAction("sakina.alarm." + i + "." + p);
                 PendingIntent pi = PendingIntent.getBroadcast(c, i * 10 + p, i2,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                try {
-                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, pi), pi);
-                } catch (SecurityException e) {
-                    am.set(AlarmManager.RTC_WAKEUP, when, pi);
-                }
+                exact(am, when, pi);
                 long prayerAt = when + (long) lead * 60_000L;
                 Intent wi = new Intent(c, AlarmReceiver.class).setAction(Widgets.TICK + ".at");
                 PendingIntent wpi = PendingIntent.getBroadcast(c, 2000 + i * 10 + p, wi,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                try {
-                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, prayerAt, wpi);
-                } catch (SecurityException e) {
-                    am.set(AlarmManager.RTC_WAKEUP, prayerAt, wpi);
-                }
+                exact(am, prayerAt, wpi);
             }
+        }
+    }
+
+    /**
+     * Most reliable scheduling Android allows, in order: an alarm-clock alarm (survives Doze,
+     * shows in the status bar), then an exact idle-proof alarm, then the inexact one as a last
+     * resort so an alert is never silently dropped.
+     */
+    private static void exact(AlarmManager am, long when, PendingIntent pi) {
+        try {
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, pi), pi);
+            return;
+        } catch (SecurityException ignored) {
+        } catch (Exception ignored) {
+        }
+        try {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+            return;
+        } catch (SecurityException ignored) {
+        } catch (Exception ignored) {
+        }
+        try {
+            am.set(AlarmManager.RTC_WAKEUP, when, pi);
+        } catch (Exception ignored) {
         }
     }
 }
