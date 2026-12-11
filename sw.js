@@ -1,4 +1,4 @@
-const CACHE = 'ramadan-v36';
+const CACHE = 'ramadan-v37';
 const ASSETS = ['./', './index.html', './engine.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './fonts/cairo-400.woff2', './fonts/cairo-700.woff2', './fonts/amiri-400.woff2', './fonts/naskh-400.woff2'];
 
 // Downloads must never be answered by the service worker. When the cached page
@@ -8,7 +8,7 @@ const PASSTHROUGH = /\.(apk|aab|xapk|ipa|zip|dmg|exe)$/i;
 // --- offline Quran -------------------------------------------------------
 // The page fetches each surah once and keeps it in this cache. Warming the
 // likely ones at install means the mushaf opens with no connection at all.
-const QCACHE = 'ramadan-quran-v1';
+const QCACHE = 'ramadan-quran-v2';
 const QAPI = 'https://api.alquran.cloud/v1/surah/';
 // pages 1-2 of the mushaf, where the khatma plan starts, then what people open
 // on a Friday or in a hurry. Everything else warms in the background below.
@@ -28,7 +28,9 @@ async function warmSurah(n) {
     if (!r.ok) return;
     const j = await r.json();
     const ayahs = j.data.ayahs.map((a) => ({ i: a.numberInSurah, t: a.text }));
-    const body = JSON.stringify({ n: n, name: j.data.name, ayahs: ayahs });
+    // the page prints this name after «سورة», and the API already starts it with «سُورَةُ»
+    const name = String(j.data.name || '').replace(/^\u0633\u064f\u0648\u0631\u064e\u0629\u064f\s*/u, '').trim();
+    const body = JSON.stringify({ n: n, name: name || j.data.name, ayahs: ayahs });
     await c.put(qKey(n), new Response(body, { headers: { 'content-type': 'application/json' } }));
   } catch (e) { /* offline or API down: the page falls back to its own fetch */ }
 }
@@ -65,7 +67,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('ramadan-quran') !== 0).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k !== CACHE && k !== QCACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
   // fire and forget: resumes on the next activate if the worker is stopped first
