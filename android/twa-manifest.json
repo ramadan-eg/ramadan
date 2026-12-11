@@ -1,0 +1,42 @@
+{
+  "packageId": "io.github.ramadaneg.sakina",
+  "host": "ramadan-eg.github.io",
+  "name": "سكينة — مواقيت الصلاة والأذان والقرآن",
+  "launcherName": "سكينة",
+  "display": "standalone",
+  "themeColor": "#07110d",
+  "themeColorDark": "#000000",
+  "navigationColor": "#07110d",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#07110d",
+  "enableNotifications": true,
+  "startUrl": "/ramadan/index.html",
+  "iconUrl": "https://ramadan-eg.github.io/ramadan/icon-512.png",
+  "maskableIconUrl": "https://ramadan-eg.github.io/ramadan/icon-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "sakina"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ramadan-eg.github.io/ramadan/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://ramadan-eg.github.io/ramadan/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}
