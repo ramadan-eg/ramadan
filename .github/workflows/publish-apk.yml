@@ -1,0 +1,56 @@
+name: publish-apk
+
+# Puts the signed apk at the site root so it downloads from the domain the user
+# already has working, instead of the github.com release page:
+#   https://ramadan-eg.github.io/ramadan/sakina.apk
+# The bytes are copied straight from the release asset, never rebuilt here, so
+# the signature stays the same as every release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to copy the apk from'
+        required: true
+        default: 'v1.2.8'
+      sha256:
+        description: 'Expected sha256 of the apk (blank to skip the check)'
+        required: false
+        default: '08779dc520d8a58eba33b639c9c9375f84829c67ae6830cb1d21544845c237c0'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the signed apk from the release
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+          EXPECTED: ${{ github.event.inputs.sha256 }}
+        run: |
+          set -e
+          NAME="sakina-${TAG#v}.apk"
+          curl -fsSL -o sakina.apk "https://github.com/ramadan-eg/ramadan/releases/download/$TAG/$NAME"
+          ls -l sakina.apk
+          sha256sum sakina.apk
+          if [ -n "$EXPECTED" ]; then
+            echo "$EXPECTED  sakina.apk" | sha256sum -c -
+          fi
+          unzip -l sakina.apk | tail -3
+
+      - name: Commit it at the site root
+        run: |
+          set -e
+          git config user.name "sakina-assets-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add sakina.apk
+          if git diff --cached --quiet; then
+            echo "sakina.apk is already in place"
+          else
+            git commit -m "site: publish the signed apk at /sakina.apk"
+            git push
+          fi
