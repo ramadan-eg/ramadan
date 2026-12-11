@@ -21,7 +21,8 @@ public class AlarmReceiver extends BroadcastReceiver {
         Intent open = new Intent(c, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(c, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        NotificationCompat.Builder b = new NotificationCompat.Builder(c, Alerts.CHANNEL)
+        boolean played = AdhanPlayer.play(c);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, played ? Alerts.CHANNEL_ADHAN : Alerts.CHANNEL)
                 .setSmallIcon(R.drawable.ic_mark)
                 .setContentTitle("فاضل " + lead + " دقيقة على " + prayer)
                 .setContentText("استعد للصلاة")
