@@ -751,19 +751,18 @@ body.day .times li.next .in{color:#a4702c!important;-webkit-text-fill-color:#a47
         <div class="step"><button data-fs="-1">−</button><span class="v" id="fsVal">عادي</span><button data-fs="1">+</button></div>
       </div>
       <div class="adjrow"><label>صوت الأذان</label><button class="ghost small" id="adhanToggle" style="margin:0">مفتوح</button></div>
-      <p class="note" style="margin-top:2px">الصوت بيشتغل والتطبيق مفتوح قدامك بس — المتصفح مش بيسمح بغير كده. لما تقفل الصفحة أو تقفل الموبايل مفيش صوت من الموقع؛ تطبيق الأندرويد هو اللي بينبّه والتطبيق مقفول.</p>
-      <p class="note">الخط والحجم بيتطبقوا على كل الصفحات. الخطوط محمّلة جوه التطبيق (مفيش تحميل من النت)، وبتتحفظ على جهازك.</p>
-    </section>
-    <section class="card" id="devAdhanCard" hidden>
-      <h2>أذان من جهازك</h2>
-      <div class="adjrow" style="border-top:0;padding-top:0"><label>الصوت الحالي</label><span class="mini" id="devAdhanName">أذان التطبيق</span></div>
-      <div class="chips" style="margin-top:9px">
-        <button data-devadhan="pick">اختار ملف</button>
+      <div class="adjrow" style="border-top:0;padding-top:6px"><label>نغمة الأذان</label></div>
+      <div class="chips" id="adhanVoices" style="margin-bottom:6px"></div>
+      <div class="chips" id="adhanNativeRow" hidden>
+        <button data-devadhan="pick">أذان من جهازك</button>
         <button data-devadhan="preview">اسمع</button>
         <button data-devadhan="stop">وقف</button>
         <button data-devadhan="reset">رجّع أذان التطبيق</button>
+        <span class="mini" id="devAdhanName" style="width:100%;margin-top:2px">أذان التطبيق</span>
       </div>
-      <p class="note">بيتطبّق على تنبيه الأذان جوه التطبيق. لو الملف اتمسح أو اتنقل، التطبيق بيرجع لصوته لوحده.</p>
+      <p class="note" id="adhanCredit" style="margin-top:4px">أصوات الأذان: المسجد النبوي — ejaz215 — CC BY 3.0 · هادئ — CC0 · واسع — Andrewler — CC BY-SA 4.0</p>
+      <p class="note" style="margin-top:2px">الصوت بيشتغل والتطبيق مفتوح قدامك بس — المتصفح مش بيسمح بغير كده. لما تقفل الصفحة أو تقفل الموبايل مفيش صوت من الموقع؛ تطبيق الأندرويد هو اللي بينبّه والتطبيق مقفول.</p>
+      <p class="note">الخط والحجم بيتطبقوا على كل الصفحات. الخطوط محمّلة جوه التطبيق (مفيش تحميل من النت)، وبتتحفظ على جهازك.</p>
     </section>
     <section class="card" id="devRelCard" hidden>
       <h2>تنبيهات الموبايل</h2>
@@ -2078,10 +2077,37 @@ applyTheme();
 
 /* ---------- adhan: web limits, honest ---------- */
 var adhanAudio=null,adhanTimers=[];
+var ADHAN_VOICES=[{id:'medina',n:'المسجد النبوي',f:'./adhan.mp3'},
+  {id:'beautiful',n:'هادئ',f:'./adhan-beautiful.mp3'},
+  {id:'andrewler',n:'واسع',f:'./adhan-andrewler.mp3'}];
+function adhanVoiceId(){
+  var v=get('adhanVoice','medina');
+  for(var i=0;i<ADHAN_VOICES.length;i++)if(ADHAN_VOICES[i].id===v)return v;
+  return 'medina';
+}
+function adhanSrc(){
+  var v=adhanVoiceId();
+  for(var i=0;i<ADHAN_VOICES.length;i++)if(ADHAN_VOICES[i].id===v)return ADHAN_VOICES[i].f;
+  return './adhan.mp3';
+}
+function renderAdhanVoices(){
+  var box=document.getElementById('adhanVoices');if(!box)return;
+  var cur=adhanVoiceId(),h='';
+  for(var i=0;i<ADHAN_VOICES.length;i++){
+    h+='<button data-voice="'+ADHAN_VOICES[i].id+'" class="'+(ADHAN_VOICES[i].id===cur?'on':'')+'">'+ADHAN_VOICES[i].n+'</button>';
+  }
+  box.innerHTML=h;
+  var bs=box.querySelectorAll('button');
+  for(var j=0;j<bs.length;j++)bs[j].addEventListener('click',function(){
+    set('adhanVoice',this.getAttribute('data-voice'));
+    adhanAudio=null;
+    renderAdhanVoices();
+  });
+}
 function adhanUnlock(){
   if(adhanAudio)return;
   try{
-    adhanAudio=new Audio('./adhan.mp3');
+    adhanAudio=new Audio(adhanSrc());
     adhanAudio.preload='auto';
     adhanAudio.muted=true;
     var p=adhanAudio.play();
@@ -2146,6 +2172,7 @@ function renderAdhanToggle(){
 window.addEventListener('pointerdown',adhanUnlock,{once:true});
 window.addEventListener('keydown',adhanUnlock,{once:true});
 renderAdhanToggle();
+renderAdhanVoices();
 scheduleAdhan();
 setInterval(scheduleAdhan,10*60000);
 if(/[?&]test=adhan/.test(location.search))setTimeout(function(){adhanBar('الفجر','٥:٠٧ ص','حان الآن وقت الفجر');},1500);
@@ -2153,7 +2180,7 @@ if(/[?&]test=adhan/.test(location.search))setTimeout(function(){adhanBar('الف
 /* ---------- native bridge: only inside the Android app ---------- */
 (function(){
   var S=window.Sakina;if(!S)return;
-  var card=document.getElementById('devAdhanCard'),rel=document.getElementById('devRelCard');
+  var card=document.getElementById('adhanNativeRow'),rel=document.getElementById('devRelCard');
   function refresh(){
     var el=document.getElementById('devAdhanName');if(!el)return;
     var n='';try{n=S.adhanName?S.adhanName():'';}catch(e){n='';}
@@ -2193,4 +2220,4 @@ if('serviceWorker' in navigator){
 })();
 </script>
 </body>
-  </html>
+        </html>
