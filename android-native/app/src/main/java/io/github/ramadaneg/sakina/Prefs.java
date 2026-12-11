@@ -18,4 +18,11 @@ final class Prefs {
     static void setAlerts(Context c, boolean on) { p(c).edit().putBoolean("alerts", on).apply(); }
     static long reliabilityAskedAt(Context c) { return p(c).getLong("rel_ask", 0L); }
     static void setReliabilityAskedAt(Context c, long ms) { p(c).edit().putLong("rel_ask", ms).apply(); }
+    static String adhanUri(Context c) { return p(c).getString("adhan_uri", null); }
+    static String adhanName(Context c) { return p(c).getString("adhan_name", null); }
+    static void setAdhan(Context c, String uri, String name) {
+        p(c).edit().putString("adhan_uri", uri).putString("adhan_name", name).apply();
+    }
+    static String adhanVoice(Context c) { return p(c).getString("adhan_voice", AdhanPlayer.defaultVoice(c)); }
+    static void setAdhanVoice(Context c, String voice) { p(c).edit().putString("adhan_voice", voice).apply(); }
 }
