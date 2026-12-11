@@ -760,7 +760,7 @@ body.day .times li.next .in{color:#a4702c!important;-webkit-text-fill-color:#a47
         <button data-devadhan="reset">رجّع أذان التطبيق</button>
         <span class="mini" id="devAdhanName" style="width:100%;margin-top:2px">أذان التطبيق</span>
       </div>
-      <p class="note" id="adhanCredit" style="margin-top:4px">أصوات الأذان: المسجد النبوي — ejaz215 — CC BY 3.0 · هادئ — CC0 · واسع — Andrewler — CC BY-SA 4.0</p>
+      <p class="note" id="adhanCredit" style="margin-top:4px" hidden></p>
       <p class="note" style="margin-top:2px">الصوت بيشتغل والتطبيق مفتوح قدامك بس — المتصفح مش بيسمح بغير كده. لما تقفل الصفحة أو تقفل الموبايل مفيش صوت من الموقع؛ تطبيق الأندرويد هو اللي بينبّه والتطبيق مقفول.</p>
       <p class="note">الخط والحجم بيتطبقوا على كل الصفحات. الخطوط محمّلة جوه التطبيق (مفيش تحميل من النت)، وبتتحفظ على جهازك.</p>
     </section>
@@ -2077,18 +2077,19 @@ applyTheme();
 
 /* ---------- adhan: web limits, honest ---------- */
 var adhanAudio=null,adhanTimers=[];
-var ADHAN_VOICES=[{id:'medina',n:'المسجد النبوي',f:'./adhan.mp3'},
-  {id:'beautiful',n:'هادئ',f:'./adhan-beautiful.mp3'},
-  {id:'andrewler',n:'واسع',f:'./adhan-andrewler.mp3'}];
+/* كل صوت أذان = سطر واحد هنا: الملف والاسم وسطر الحقوق. زوّد سطر وخلاص، مفيش كود جديد. */
+var ADHAN_VOICES=[
+  {id:'default',n:'أذان سكينة',f:'./adhan.mp3',credit:''}
+];
 function adhanVoiceId(){
-  var v=get('adhanVoice','medina');
+  var v=get('adhanVoice',ADHAN_VOICES[0].id);
   for(var i=0;i<ADHAN_VOICES.length;i++)if(ADHAN_VOICES[i].id===v)return v;
-  return 'medina';
+  return ADHAN_VOICES[0].id;
 }
 function adhanSrc(){
   var v=adhanVoiceId();
   for(var i=0;i<ADHAN_VOICES.length;i++)if(ADHAN_VOICES[i].id===v)return ADHAN_VOICES[i].f;
-  return './adhan.mp3';
+  return ADHAN_VOICES[0].f;
 }
 function renderAdhanVoices(){
   var box=document.getElementById('adhanVoices');if(!box)return;
@@ -2103,6 +2104,9 @@ function renderAdhanVoices(){
     adhanAudio=null;
     renderAdhanVoices();
   });
+  var cr=document.getElementById('adhanCredit'),lines=[];
+  for(var k=0;k<ADHAN_VOICES.length;k++){if(ADHAN_VOICES[k].credit)lines.push(ADHAN_VOICES[k].n+' — '+ADHAN_VOICES[k].credit);}
+  if(cr){if(lines.length){cr.textContent='الأصوات: '+lines.join(' · ');cr.removeAttribute('hidden');}else{cr.textContent='';cr.setAttribute('hidden','');}}
 }
 function adhanUnlock(){
   if(adhanAudio)return;
@@ -2220,4 +2224,4 @@ if('serviceWorker' in navigator){
 })();
 </script>
 </body>
-        </html>
+  </html>
