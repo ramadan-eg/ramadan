@@ -1327,7 +1327,7 @@ function renderSurah(o){
     h+='<span class="a" data-ai="'+i+'">'+o.ayahs[i].t+' <span class="an">\uFD3F'+arD(o.ayahs[i].i)+'\uFD3E</span> </span>';
   }
   document.getElementById('qBody').innerHTML=h;
-  document.getElementById('qTitle').textContent=o.name;
+  document.getElementById('qTitle').textContent=(SURAHS[(o.n||0)-1]||{}).name||o.name;
 }
 function loadSurah(n){
   var body=document.getElementById('qBody');
@@ -2225,4 +2225,4 @@ if('serviceWorker' in navigator){
 })();
 </script>
 </body>
-  </html>
+                        </html>
