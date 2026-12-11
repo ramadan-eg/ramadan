@@ -64,10 +64,23 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -o pipefail
           cd android
-          bubblewrap update --skipVersionUpgrade
-          sed -i 's/versionName ""/versionName "1.0.0"/' app/build.gradle
-          bubblewrap build
+          {
+            bubblewrap update --skipVersionUpgrade
+            sed -i 's/versionName ""/versionName "1.0.0"/' app/build.gradle
+            bubblewrap build
+          } 2>&1 | tee /tmp/bw.log
+
+      - name: Publish the build log when the build fails
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -c 90000 /tmp/bw.log > /tmp/err.log || true
+          gh api -X PUT "repos/${{ github.repository }}/contents/build-error.log" \
+            -f message="build log" \
+            -f content="$(base64 -w0 /tmp/err.log)" --jq .commit.sha || true
 
       - name: Verify the APK
         run: |
