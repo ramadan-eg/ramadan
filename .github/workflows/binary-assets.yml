@@ -1,0 +1,62 @@
+name: binary-assets
+
+# The GitHub web editor cannot upload binary files, so the binaries travel as
+# base64 text and this job turns them back into real files:
+#   theme-b64/theme.tar.gz.b64 -> fonts/*.woff2, assets/sky.jpg
+#   adhan-b64/adhan.tar.gz.b64 -> adhan.mp3 (repo root, what the web app loads),
+#                                 android-native/app/src/main/assets/adhan/aaqib.mp3,
+#                                 android-native/app/src/main/assets/www/adhan.mp3
+# Font filenames are content-hashed and load-bearing: 51 @font-face blocks in
+# fonts.css point at them by exact name, so nothing here renames anything.
+
+on:
+  push:
+    paths:
+      - 'theme-b64/**'
+      - 'adhan-b64/**'
+      - '.github/workflows/binary-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decode the theme (fonts + sky)
+        run: |
+          set -e
+          base64 -d theme-b64/theme.tar.gz.b64 > /tmp/theme.tar.gz
+          tar -xzf /tmp/theme.tar.gz -C .
+          ls -l assets
+          ls fonts | wc -l
+
+      - name: Decode the bundled adhan (only when one is licensed and present)
+        run: |
+          set -e
+          if ls adhan-b64/*.b64 > /dev/null 2>&1; then
+            cat adhan-b64/*.b64 | tr -d '\n' | base64 -d > /tmp/adhan.tar.gz
+            tar -tzf /tmp/adhan.tar.gz
+            tar -xzf /tmp/adhan.tar.gz -C .
+            sha256sum adhan.mp3 android-native/app/src/main/assets/adhan/aaqib.mp3
+          else
+            echo "no bundled adhan: the app ships with the user's own file only"
+          fi
+
+      - name: Commit the decoded files
+        run: |
+          set -e
+          git config user.name "sakina-assets-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add fonts assets
+          [ -e adhan.mp3 ] && git add adhan.mp3
+          [ -d android-native/app/src/main/assets ] && git add android-native/app/src/main/assets
+          if git diff --cached --quiet; then
+            echo "nothing to commit, assets already decoded"
+          else
+            git commit -m "assets: decode fonts, sky and the bundled adhan from base64"
+            git push
+          fi
