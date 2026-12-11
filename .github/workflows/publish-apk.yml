@@ -12,11 +12,11 @@ on:
       tag:
         description: 'Release tag to copy the apk from'
         required: true
-        default: 'v1.2.8'
+        default: 'v1.2.9'
       sha256:
         description: 'Expected sha256 of the apk (blank to skip the check)'
         required: false
-        default: '08779dc520d8a58eba33b639c9c9375f84829c67ae6830cb1d21544845c237c0'
+        default: 'ac9ce2cbf5da0520856c38c59c43abd51fba897faa791b3b1810bb5e12b62866'
 
 permissions:
   contents: write
