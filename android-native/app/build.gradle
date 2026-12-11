@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+    namespace "io.github.ramadaneg.sakina"
+    compileSdk 36
+    defaultConfig {
+        applicationId "io.github.ramadaneg.sakina"
+        minSdk 24
+        targetSdk 36
+        versionCode 7
+        versionName "1.2.4"
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+dependencies { implementation 'androidx.core:core:1.13.1' }
