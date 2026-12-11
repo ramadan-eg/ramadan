@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "1.2.9",
-  "apk": "https://github.com/ramadan-eg/ramadan/releases/download/v1.2.9/sakina-1.2.9.apk",
-  "notes": "نسخة 1.2.9 من سكينة: الأيقونة اتصلحت وبقت واضحة على الشاشة، وتوافق التثبيت بقى أوسع على أندرويد. التحديث بيحافظ على الختمة والعلامة والإعدادات."
+  "versionCode": 17,
+  "versionName": "1.3.4",
+  "apk": "https://ramadan-eg.github.io/ramadan/sakina.apk",
+  "notes": "نسخة 1.3.4 من سكينة: الصفحة بقت تترندر صح جوه التطبيق، وأيقونة جديدة من صورة مسجد في القاهرة. التحديث بيحافظ على الختمة والعلامة والإعدادات."
 }
