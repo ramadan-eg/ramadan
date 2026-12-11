@@ -3,10 +3,14 @@ package io.github.ramadaneg.sakina;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.provider.OpenableColumns;
 import android.view.Window;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -22,6 +26,7 @@ import java.util.Map;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
+    private static final int REQ_ADHAN = 21;
     private static final String BASE = "https://ramadan-eg.github.io/ramadan/";
     private WebView web;
     private static final Map<String, String> MIME = new HashMap<>();
@@ -89,6 +94,61 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void openReliability() {
                 runOnUiThread(() -> Reliability.show(MainActivity.this));
             }
+
+            /** Opens the system file picker so the user can use his own adhan recording. */
+            @JavascriptInterface public void pickAdhan() {
+                runOnUiThread(MainActivity.this::pickAdhanFile);
+            }
+
+            @JavascriptInterface public void clearAdhan() {
+                Prefs.setAdhan(MainActivity.this, null, null);
+                Prefs.setAdhanVoice(MainActivity.this, AdhanPlayer.defaultVoice(MainActivity.this));
+            }
+
+            /** Which voice the real alert uses: "medina", "beautiful", "azan" or "device". */
+            @JavascriptInterface public String adhanVoice() {
+                return Prefs.adhanVoice(MainActivity.this);
+            }
+
+            @JavascriptInterface public void setAdhanVoice(String voice) {
+                if (voice == null) return;
+                if (!AdhanPlayer.DEVICE.equals(voice) && !AdhanPlayer.bundled(MainActivity.this).contains(voice)) return;
+                Prefs.setAdhanVoice(MainActivity.this, voice);
+                if (AdhanPlayer.DEVICE.equals(voice) && Prefs.adhanUri(MainActivity.this) == null) {
+                    runOnUiThread(MainActivity.this::pickAdhanFile);   // needs a file first
+                }
+            }
+
+            /** JSON: the bundled voices plus the device entry, whatever is actually bundled. */
+            @JavascriptInterface public String adhanVoices() {
+                return Voices.json(MainActivity.this);
+            }
+
+            /** Hears one bundled voice without saving it. */
+            @JavascriptInterface public void previewVoice(String voice) {
+                runOnUiThread(() -> {
+                    if (!AdhanPlayer.preview(MainActivity.this, voice)) {
+                        Reliability.toast(MainActivity.this, "مفيش صوت أذان مدمج في النسخة دي. اختار ملف من موبايلك.");
+                    }
+                });
+            }
+
+            @JavascriptInterface public void openCredits() {
+                runOnUiThread(() -> Credits.show(MainActivity.this));
+            }
+
+            @JavascriptInterface public void previewAdhan() {
+                runOnUiThread(() -> AdhanPlayer.play(MainActivity.this));
+            }
+
+            @JavascriptInterface public void stopAdhan() {
+                runOnUiThread(AdhanPlayer::stop);
+            }
+
+            @JavascriptInterface public String adhanName() {
+                String n = Prefs.adhanName(MainActivity.this);
+                return n == null ? "" : n;
+            }
         }, "Sakina");
         UpdateChecker.checkQuietly(this);
     }
@@ -130,6 +190,57 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             return Double.NaN;
         }
+    }
+
+    /** System picker for an audio file. The grant is persisted so it survives a reboot. */
+    private void pickAdhanFile() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("audio/*");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(i, REQ_ADHAN);
+        } catch (Exception e) {
+            Reliability.toast(this, "مش لاقي مشغّل ملفات على الموبايل. جرّب من مدير الملفات.");
+        }
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_ADHAN || res != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        try {
+            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (Exception ignored) {
+            // Some providers do not offer a persistable grant; the file still plays until reboot.
+        }
+        String name = displayName(uri);
+        Prefs.setAdhan(this, uri.toString(), name);
+        Prefs.setAdhanVoice(this, AdhanPlayer.DEVICE);
+        if (web != null) {
+            web.evaluateJavascript("window.SakinaAdhanPicked && window.SakinaAdhanPicked(" + org.json.JSONObject.quote(name) + ")", null);
+        }
+        Reliability.toast(this, "تم. صوت الأذان بقى " + name);
+        AdhanPlayer.play(this);
+    }
+
+    private String displayName(Uri uri) {
+        Cursor cur = null;
+        try {
+            cur = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
+            if (cur != null && cur.moveToFirst()) {
+                String n = cur.getString(0);
+                if (n != null && n.length() > 0) return n;
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (cur != null) try {
+                cur.close();
+            } catch (Exception ignored) {
+            }
+        }
+        String p = uri.getLastPathSegment();
+        return p == null ? "ملف الأذان" : p;
     }
 
     private void askNotificationPermission() {
