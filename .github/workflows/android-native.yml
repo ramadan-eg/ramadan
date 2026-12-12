@@ -39,6 +39,7 @@ jobs:
           mkdir -p app/src/main/assets/www app/src/main/res/font app/src/main/res/drawable app/src/main/res/mipmap-xhdpi
           cp ../index.html ../engine.js ../sw.js ../manifest.webmanifest ../icon-192.png ../icon-512.png ../icon.svg app/src/main/assets/www/
           cp -r ../fonts app/src/main/assets/www/
+          cp -r ../mushaf app/src/main/assets/www/
           cp ../icon-512.png app/src/main/res/drawable/ic_launcher.png
           cp ../icon-512.png app/src/main/res/mipmap-xhdpi/ic_launcher.png
           base64 -d app/src/main/res/font-b64/widget_digits.ttf.b64 > app/src/main/res/font/widget_digits.ttf
@@ -55,7 +56,8 @@ jobs:
           APK=$(find app/build/outputs/apk/release -name '*-unsigned.apk' | head -1)
           ls -l "$APK"
           sha256sum "$APK"
-          unzip -l "$APK" | grep -E 'assets/adhan|assets/www/adhan|res/font/widget_digits|assets/LICENSES.txt'
+          unzip -l "$APK" | grep -E 'assets/adhan|assets/www/mushaf/pages|res/font/widget_digits|assets/LICENSES.txt'
+          test "$(unzip -l "$APK" | grep -c 'assets/www/mushaf/pages/')" -eq 604
 
       - uses: actions/upload-artifact@v4
         with:
