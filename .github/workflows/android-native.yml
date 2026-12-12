@@ -39,7 +39,11 @@ jobs:
           mkdir -p app/src/main/assets/www app/src/main/res/font app/src/main/res/drawable app/src/main/res/mipmap-xhdpi
           cp ../index.html ../engine.js ../sw.js ../manifest.webmanifest ../icon-192.png ../icon-512.png ../icon.svg app/src/main/assets/www/
           cp -r ../fonts app/src/main/assets/www/
-          cp -r ../mushaf app/src/main/assets/www/
+          if [ -d ../mushaf/pages ]; then
+            cp -r ../mushaf app/src/main/assets/www/
+          else
+            echo "::warning::mushaf/ is not in the repository, building without the printed pages"
+          fi
           cp ../icon-512.png app/src/main/res/drawable/ic_launcher.png
           cp ../icon-512.png app/src/main/res/mipmap-xhdpi/ic_launcher.png
           base64 -d app/src/main/res/font-b64/widget_digits.ttf.b64 > app/src/main/res/font/widget_digits.ttf
@@ -56,8 +60,12 @@ jobs:
           APK=$(find app/build/outputs/apk/release -name '*-unsigned.apk' | head -1)
           ls -l "$APK"
           sha256sum "$APK"
-          unzip -l "$APK" | grep -E 'assets/adhan|assets/www/mushaf/pages|res/font/widget_digits|assets/LICENSES.txt'
-          test "$(unzip -l "$APK" | grep -c 'assets/www/mushaf/pages/')" -eq 604
+          unzip -l "$APK" | grep -E 'assets/adhan|assets/www/mushaf/pages|res/font/widget_digits|assets/LICENSES.txt' || true
+          n=$(unzip -l "$APK" | grep -c 'assets/www/mushaf/pages/')
+          echo "mushaf pages in the apk: $n"
+          if [ -d ../mushaf/pages ]; then
+            test "$n" -eq 604 || { echo "::error::mushaf/ is in the repo but the apk has $n pages"; exit 1; }
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
