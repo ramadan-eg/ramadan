@@ -1,0 +1,42 @@
+name: mushaf-sync
+
+# Copies the printed mushaf pages (and the Fajr voice) out of the published apk and onto main,
+# so a build straight from the repository matches the apk that shipped. One run, then it stays.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lift the mushaf and the Fajr voice out of the shipped apk
+        run: |
+          set -e
+          curl -fsSL -o sakina.apk https://github.com/ramadan-eg/ramadan/releases/download/v1.3.8/sakina-1.3.8.apk
+          sha256sum sakina.apk
+          rm -rf /tmp/apk mushaf
+          unzip -q sakina.apk 'assets/www/mushaf/*' 'assets/adhan/fajr.mp3' -d /tmp/apk
+          cp -r /tmp/apk/assets/www/mushaf mushaf
+          echo "pages: $(ls mushaf/pages | wc -l)"
+          test "$(ls mushaf/pages | wc -l)" -eq 604
+          cp /tmp/apk/assets/adhan/fajr.mp3 android-native/app/src/main/assets/adhan/fajr.mp3
+          ls -l android-native/app/src/main/assets/adhan/fajr.mp3
+          rm -f android-native/app/src/main/assets/www/adhan.mp3
+          sed -i 's# app/src/main/assets/www/adhan.mp3##' .github/workflows/android-native.yml
+          grep -n 'ls -l app/src/main/assets' .github/workflows/android-native.yml
+
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "sakina-sync"
+          git config user.email "sync@ramadan-eg.invalid"
+          git add -A mushaf android-native/app/src/main/assets .github/workflows/android-native.yml
+          git status --short | head -20
+          git commit -m "mushaf: printed pages on main, fajr voice, drop the duplicate adhan.mp3"
+          git push
