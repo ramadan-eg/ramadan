@@ -35,8 +35,9 @@ jobs:
         run: |
           set -e
           git config user.name "sakina-sync"
+          git rev-parse --abbrev-ref HEAD || true
           git config user.email "sync@ramadan-eg.invalid"
           git add -A mushaf android-native/app/src/main/assets .github/workflows/android-native.yml
           git status --short | head -20
           git commit -m "mushaf: printed pages on main, fajr voice, drop the duplicate adhan.mp3"
-          git push
+          git push origin HEAD:main
